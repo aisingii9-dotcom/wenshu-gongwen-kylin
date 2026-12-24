@@ -1,12 +1,12 @@
 # 文枢公文排版助手
 
-WPS Office for Linux 加载项。按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。
+WPS Office 加载项（银河麒麟 / Linux / macOS）。按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。
 
 ![排版前后对比](screenshots/03-排版前后对比.png)
 
 > 左：排版前　右：点击「一键排版」后
 
-「文枢」取"文章枢纽"之意，面向银河麒麟 + WPS Linux，基于开源项目
+「文枢」取"文章枢纽"之意，面向银河麒麟 + WPS Linux，并已适配 WPS for Mac，基于开源项目
 [小恐龙公文排版助手](https://github.com/xkonglong/gw)（Windows 上的 Word/WPS VSTO 加载项）改写为
 **WPS JS 加载项**，直接操作 WPS 中当前打开的文档。
 
@@ -27,8 +27,8 @@ WPS Office for Linux 加载项。按《党政机关公文格式》（GB/T 9704�
 
 | 项目 | 要求 |
 |---|---|
-| 系统 | 银河麒麟桌面版 V10（Debian/Ubuntu 系，已实测 SP1），其他 Debian/Ubuntu 系 Linux 可用 |
-| 软件 | WPS Office for Linux 12.x（已实测 12.8.2 / Build 12.1.2.25897） |
+| 系统 | 银河麒麟桌面版 V10（Debian/Ubuntu 系，已实测 SP1），其他 Debian/Ubuntu 系 Linux 可用；macOS（Apple Silicon 已实测） |
+| 软件 | WPS Office for Linux 12.x（已实测 12.8.2 / Build 12.1.2.25897）；WPS Office for Mac |
 | 架构 | aarch64（arm64）/ x86_64 均可；`.deb` 为 `all` 架构通吃 |
 
 无需联网，无需后台服务，不含任何恶意代码。
@@ -51,7 +51,7 @@ sudo dpkg -i dist/wenshu-gongwen-kylin_1.0.0_all.deb
 ### 方式二：脚本安装
 
 ```bash
-git clone https://github.com/你的用户名/wenshu-gongwen-kylin.git
+git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
 cd wenshu-gongwen-kylin/addon
 bash install.sh          # 需先关闭 WPS
 ```
@@ -66,6 +66,16 @@ bash uninstall.sh        # 需先关闭 WPS
 ```
 
 安装位置：`~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.0/`
+
+### 方式三：WPS for Mac
+
+```bash
+git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
+cd wenshu-gongwen-kylin
+bash mac/install-mac.sh
+```
+
+脚本把加载项装入 WPS Mac 的 jsaddons 目录（沙盒版/国际版/非沙盒版均覆盖，已有其他加载项时合并保留）。装完完全退出 WPS（⌘Q）再重开，文字文档功能区出现 **「公文」** 选项卡。卸载：`bash mac/uninstall-mac.sh`。详见 [mac/README.md](mac/README.md)。
 
 ## 使用
 

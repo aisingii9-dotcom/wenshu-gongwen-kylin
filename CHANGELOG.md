@@ -1,5 +1,10 @@
 # 变更日志
 
+## 未发布
+
+- 新增 WPS for Mac 适配：`mac/install-mac.sh` / `mac/uninstall-mac.sh`，与麒麟版同一套加载项代码，Mac mini（Apple Silicon）实测选项卡与一键排版可用
+- README 补充 Mac 安装方式，修正克隆地址
+
 ## 1.0.0（2026-12-24）
 
 首个发布版本。
