@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="Ribbon_Load">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="gwTab" label="公文" keytip="WS">
+
+        <!-- ================= 版面 ================= -->
+        <group id="gwG1" label="版面" keytip="B1">
+          <button id="gwAuto" imageMso="AutoFormat" size="large"
+                  label="一键排版" screentip="一键公文排版"
+                  supertip="自动识别标题、层级、正文、落款，完成版面设置、段落间距与页码"
+                  onAction="gwAutoFormat"/>
+          <button id="gwPaper" imageMso="FileNew" size="large"
+                  label="页面设置" screentip="页面设置"
+                  supertip="弹出排版设置对话框：页边距、版心、行距、字号、字体、一键排版选项"
+                  onAction="gwTogglePane"/>
+          <separator id="gwSep1"/>
+          <box id="gwBoxIndent" boxStyle="vertical">
+            <button id="gwIndent" imageMso="IndentDecrease"
+                    label="中文缩进" screentip="中文缩进" supertip="首行缩进 2 字符"
+                    onAction="gwIndent"/>
+            <button id="gwHeadNoLine" imageMso="AlignJustify"
+                    label="删页眉线" screentip="删除页眉横线"
+                    supertip="清除空页眉段落上的横线"
+                    onAction="gwHeadNoLine"/>
+          </box>
+          <menu id="gwFmtMenu" imageMso="Paste" size="large"
+                label="排版工具" screentip="文字排版工具"
+                supertip="常用的文字替换与格式工具（断行重排、删空行、中英文加空格等）">
+            <button id="gwReflow" label="断行重排" supertip="恢复不正确的换行（全文）" onAction="gwReflow"/>
+            <button id="gwBr2p" label="换行符转回车" supertip="转换文档中所有软回车（全文）" onAction="gwBr2p"/>
+            <separator id="gwFmtSep1"/>
+            <button id="gwDelSpace" label="删除所有空白" supertip="删除文档中所有空格与制表符（全文）" onAction="gwDelSpace"/>
+            <button id="gwDelSelSpace" label="删除空格(选定范围)" supertip="仅删除选定范围内的空格" onAction="gwDelSelSpace"/>
+            <button id="gwDelEmpty" label="删除所有空行" supertip="删除文档中所有空段落（全文）" onAction="gwDelEmpty"/>
+            <separator id="gwFmtSep2"/>
+            <button id="gwDelGraphic" label="删除图片图表" supertip="删除文档中所有图片、图表、SmartART" onAction="gwDelGraphic"/>
+            <button id="gwDelLinks" label="删除超链接" supertip="删除文档中所有超链接" onAction="gwDelLinks"/>
+            <separator id="gwFmtSep3"/>
+            <button id="gwAddSpace" label="中英文之间添加空格" supertip="在中文和英文/数字之间添加半角空格" onAction="gwAddSpace"/>
+            <button id="gwE2C" label="标点符号(英转中)" supertip="转换为中文全角标点" onAction="gwE2C"/>
+            <button id="gwC2E" label="标点符号(中转英)" supertip="转换为英文半角标点" onAction="gwC2E"/>
+            <button id="gwClearColor" label="颜色恢复自动" supertip="清除手动设置的字体颜色" onAction="gwClearColor"/>
+          </menu>
+        </group>
+
+        <!-- ================= 标题与正文 ================= -->
+        <group id="gwG2" label="标题与正文">
+          <button id="gwBody" imageMso="ChangeStylesMenu" size="large"
+                  label="正文" screentip="公文正文"
+                  supertip="设置所选文字为正文格式：仿宋三号，首行缩进 2 字符"
+                  onAction="gwBody"/>
+          <separator id="gwSep2"/>
+          <box id="gwBoxHeading" boxStyle="vertical">
+            <button id="gwTitle" imageMso="Bold"
+                    label="公文标题" screentip="公文标题"
+                    supertip="设置公文标题格式：二号方正小标宋，居中"
+                    onAction="gwTitle"/>
+            <button id="gwH1" imageMso="Numbering" label="一级标题" screentip="一级标题"
+                    supertip="一级标题：一、黑体三号，缩进 2 字符" onAction="gwH1"/>
+          </box>
+          <separator id="gwSepH1"/>
+          <box id="gwBoxHeading2" boxStyle="vertical">
+            <button id="gwH2" imageMso="Numbering" label="二级标题" screentip="二级标题"
+                    supertip="二级标题：（一）楷体三号，缩进 2 字符" onAction="gwH2"/>
+            <menu id="gwFontMenu" imageMso="Zoom"
+                  label="字体" screentip="常用字体与批量替换"
+                  supertip="快速套用常用公文字体，或批量替换文档中的字体">
+              <button id="gwHead" label="三号黑体" supertip="公文中常用于二级标题和密级等文字" onAction="gwFontHead"/>
+              <button id="gwName" label="三号楷体" supertip="公文中常用于签发人姓名" onAction="gwFontSigner"/>
+              <button id="gwFoot" label="四号仿宋" supertip="公文中常用于版记部分的文字" onAction="gwFontFoot"/>
+              <button id="gwTitleHei" label="二号黑体标题" supertip="设置所选文字为二号黑体居中标题" onAction="gwTitleHei"/>
+              <separator id="gwFontSep"/>
+              <button id="gwFS2GB" label="仿宋 → 仿宋_GB2312" onAction="gwFS2GB"/>
+              <button id="gwGB2FS" label="仿宋_GB2312 → 仿宋" onAction="gwGB2FS"/>
+              <button id="gwKT2GB" label="楷体 → 楷体_GB2312" onAction="gwKT2GB"/>
+              <button id="gwGB2KT" label="楷体_GB2312 → 楷体" onAction="gwGB2KT"/>
+              <button id="gwBS2HT" label="方正小标宋 → 黑体" onAction="gwBS2HT"/>
+              <button id="gwHT2BS" label="黑体 → 方正小标宋简体" onAction="gwHT2BS"/>
+            </menu>
+          </box>
+          <separator id="gwSepH2"/>
+          <box id="gwBoxMark" boxStyle="vertical">
+            <menu id="gwMarkMenu" imageMso="FindDialog"
+                  label="文字标记" screentip="着重号与隐藏文字"
+                  supertip="给选定文字加着重号，或设为隐藏文字">
+              <toggleButton id="gwUnderDot" imageMso="Italic" label="着重号"
+                      screentip="给选定文字加着重号"
+                      supertip="中文排版特有的强调格式" onAction="gwEmphasis"/>
+              <toggleButton id="gwHideFont" imageMso="Underline" label="隐藏文字"
+                      screentip="隐藏选定文字"
+                      supertip="设为隐藏格式后可在打印选项中选择是否打印" onAction="gwHidden"/>
+            </menu>
+            <button id="gwNum2Txt" imageMso="Copy"
+                    label="编号转文字" screentip="编号转换为文字格式"
+                    supertip="将文档自动编号改为文字方式，转换后无法自动编号"
+                    onAction="gwNum2Txt"/>
+          </box>
+          <separator id="gwSep4"/>
+          <button id="gwStyle" imageMso="Redo" size="large"
+                  label="公文样式" screentip="生成公文专用样式"
+                  supertip="在样式面板中生成 7 个公文专用样式，便于手工套用"
+                  onAction="gwStyles"/>
+        </group>
+
+        <!-- ================= 插入 ================= -->
+        <group id="gwG3" label="插入">
+          <box id="gwBoxInsert" boxStyle="vertical">
+            <button id="gwDate" imageMso="Help"
+                    label="插入日期" screentip="插入公文日期"
+                    supertip="插入公文格式日期，例如 2026年12月24日" onAction="gwDate"/>
+            <button id="gwInsertPaper" imageMso="FileSave"
+                    label="插入横页" screentip="插入横向页面"
+                    supertip="在当前位置之后插入一个横向的 A4 页面" onAction="gwLandscape"/>
+          </box>
+          <separator id="gwSepI1"/>
+          <box id="gwBoxInsert2" boxStyle="vertical">
+            <button id="gwPageBreak" imageMso="Copy"
+                    label="插入分页符" screentip="插入分页符" onAction="gwPageBreak"/>
+            <menu id="gwLineMenu" imageMso="Underline"
+                  label="横线" screentip="插入横线" supertip="插入间隔线或版记线">
+              <button id="gwLine1" label="红色间隔线" supertip="插入红色间隔线（反线）" onAction="gwRedLine"/>
+              <button id="gwLine2" label="单行版记线" supertip="插入单行版记线" onAction="gwFootLine1"/>
+              <button id="gwLine3" label="双行版记线" supertip="插入双行版记线" onAction="gwFootLine2"/>
+            </menu>
+          </box>
+          <separator id="gwSep5"/>
+          <menu id="gwPartsMenu" imageMso="TableInsert" size="large"
+                label="公文部件" screentip="插入公文部件"
+                supertip="快速插入版头、函线、装订线、版记等公文部件">
+            <button id="gwHeadSingle" imageMso="Bold" label="单行发文机关"
+                    screentip="插入-单行发文机关"
+                    supertip="插入发文机关标志：红色方正小标宋 36 磅，居中"
+                    onAction="gwHeadSingle"/>
+            <button id="gwHeadMulti" imageMso="Bold" label="联合发文机关"
+                    screentip="插入-联合发文机关"
+                    supertip="插入联合发文机关标志：左格机关名称、右格「文件」"
+                    onAction="gwHeadMulti"/>
+            <separator id="gwPartsSep1"/>
+            <button id="gwLetterTop" imageMso="AlignJustify" label="函线(上)"
+                    screentip="插入-红色函线(上沿)"
+                    supertip="在发文机关标志下方插入红色函线"
+                    onAction="gwLetterTop"/>
+            <button id="gwLetterBottom" imageMso="AlignJustify" label="函线(下)"
+                    screentip="插入-红色函线(下沿)"
+                    supertip="在页面下部插入红色函线"
+                    onAction="gwLetterBottom"/>
+            <button id="gwBindLine" imageMso="Cut" label="装订线"
+                    screentip="在页面左侧插入装订线"
+                    supertip="插入页面左侧的竖向装订线"
+                    onAction="gwBindLine"/>
+            <separator id="gwPartsSep2"/>
+            <button id="gwLine1b" imageMso="AlignJustify" label="红色间隔线"
+                    screentip="插入-红色间隔线(反线)"
+                    supertip="插入红色间隔线（反线）"
+                    onAction="gwRedLine"/>
+            <button id="gwFootSingle" imageMso="AlignJustify" label="单行版记"
+                    screentip="插入-单行版记线"
+                    supertip="插入单行版记线"
+                    onAction="gwFootLine1"/>
+            <button id="gwFootDouble" imageMso="AlignJustify" label="双行版记"
+                    screentip="插入-双行版记线"
+                    supertip="插入双行版记线"
+                    onAction="gwFootLine2"/>
+          </menu>
+          <menu id="gwPageNumMenu" imageMso="Zoom" size="large"
+                label="页码" screentip="插入页码" supertip="插入公文格式页码">
+            <button id="gwNumCenter" imageMso="AlignCenter" label="居中"
+                    screentip="— 1 —" supertip="每页居中显示" onAction="gwPageNumCenter"/>
+            <button id="gwNumOutside" imageMso="AlignRight" label="外侧"
+                    screentip="— 1 —" supertip="奇数页右侧，偶数页左侧（国标）" onAction="gwPageNumOutside"/>
+          </menu>
+          <menu id="gwSymbolMenu" imageMso="FindDialog" size="large"
+                label="符号" screentip="插入公文常用符号"
+                supertip="插入公文常用的标点符号和特殊字符">
+            <button id="gwSym1" label="㎡ 平方米" onAction="gwSym1"/>
+            <button id="gwSym2" label="m³ 立方米" onAction="gwSym2"/>
+            <button id="gwSym3" label="‰ 千分号" onAction="gwSym3"/>
+            <button id="gwSym4" label="℃ 摄氏度" onAction="gwSym4"/>
+            <button id="gwSym5" label="· 间隔符" onAction="gwSym5"/>
+            <button id="gwSym6" label="…… 省略号" onAction="gwSym6"/>
+            <button id="gwSym7" label="、 顿号" onAction="gwSym7"/>
+            <button id="gwSym8" label="—— 破折号" onAction="gwSym8"/>
+            <button id="gwSym9" label="～ 连接号" onAction="gwSym9"/>
+            <button id="gwSym10" label="〔〕 六角括号" onAction="gwSym10"/>
+            <button id="gwSym11" label="《》 书名号(双)" onAction="gwSym11"/>
+            <button id="gwSym12" label="〈〉 书名号(单)" onAction="gwSym12"/>
+            <button id="gwSym13" label="＋ 加号" onAction="gwSym13"/>
+            <button id="gwSym14" label="－ 减号" onAction="gwSym14"/>
+            <button id="gwSym15" label="× 乘号" onAction="gwSym15"/>
+            <button id="gwSym16" label="÷ 除号" onAction="gwSym16"/>
+            <button id="gwSym17" label="①" onAction="gwSym17"/>
+            <button id="gwSym18" label="②" onAction="gwSym18"/>
+            <button id="gwSym19" label="③" onAction="gwSym19"/>
+            <button id="gwSym20" label="④" onAction="gwSym20"/>
+            <button id="gwSym21" label="⑤" onAction="gwSym21"/>
+            <button id="gwSym22" label="⑥" onAction="gwSym22"/>
+            <button id="gwSym23" label="⑦" onAction="gwSym23"/>
+            <button id="gwSym24" label="⑧" onAction="gwSym24"/>
+            <button id="gwSym25" label="⑨" onAction="gwSym25"/>
+            <button id="gwSym26" label="⑩" onAction="gwSym26"/>
+            <button id="gwSym27" label="□ 虚缺号" onAction="gwSym27"/>
+            <button id="gwSym28" label="★ 五角星" onAction="gwSym28"/>
+            <separator id="gwSymSep"/>
+            <button id="gwBracket" label="将 [] 替换为〔〕"
+                    supertip="替换公文中年份的中括号为六角括号，仅支持 1-4 位数字" onAction="gwBracket"/>
+            <button id="gwBracket2" label="将【】替换为〔〕"
+                    supertip="替换公文中年份的黑括号为六角括号，仅支持 1-4 位数字" onAction="gwBracket2"/>
+            <button id="gwCircled" label="转换数字为带圈序号"
+                    supertip="对选中数字转换为带圈序号，仅支持 1-20" onAction="gwCircled"/>
+          </menu>
+          <button id="gwSeal" imageMso="StampTool" size="large"
+                  label="公章" screentip="加盖公章"
+                  supertip="在当前位置插入公章图片（需先在排版设置里指定图片路径）"
+                  onAction="gwSeal"/>
+        </group>
+
+        <!-- ================= 其他 ================= -->
+        <group id="gwG4" label="其他">
+          <menu id="gwCopyMenu" imageMso="FileSaveAs" size="large"
+                label="副本" screentip="保存副本文件" supertip="生成其他格式的副本用于分享">
+            <button id="gwSavePDF" label="生成 PDF 副本" supertip="在文档所在文件夹下生成同名的 .pdf" onAction="gwSavePDF"/>
+            <button id="gwSaveDoc" label="生成 DOC 副本" supertip="生成 Word 97/2003 格式的同名 .doc" onAction="gwSaveDoc"/>
+            <button id="gwSaveWps" label="生成 WPS 副本" supertip="生成 WPS 格式的同名 .wps" onAction="gwSaveWps"/>
+          </menu>
+          <box id="gwBoxSafe" boxStyle="vertical">
+            <toggleButton id="gwProtect" imageMso="Paste"
+                    label="限制编辑" screentip="限制编辑"
+                    supertip="开启或取消文档限制编辑（只读）" onAction="gwProtect"/>
+            <menu id="gwPwdMenu" imageMso="FileOpen"
+                    label="文档加密" screentip="文档加密"
+                    supertip="设置或取消文档打开/修改密码">
+              <button id="gwSetPW" label="设置密码" supertip="设置打开密码和修改密码" onAction="gwSetPW"/>
+              <button id="gwClearPW" label="清除密码" supertip="清除打开密码与修改密码" onAction="gwClearPW"/>
+            </menu>
+          </box>
+          <separator id="gwSepS1"/>
+          <box id="gwBoxAbout" boxStyle="vertical">
+            <button id="gwHelp" imageMso="Zoom"
+                    label="使用说明" screentip="使用说明" onAction="gwHelp"/>
+            <button id="gwAbout" imageMso="FileNew"
+                    label="关于插件" screentip="文枢公文排版助手"
+                    supertip="基于开源项目「小恐龙公文排版助手」改写的 WPS 加载项"
+                    onAction="gwAbout"/>
+          </box>
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>排版设置</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column;
+    font-family: "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px; color: #1f2328; background: #fff;
+  }
+  .main { flex: 1 1 auto; overflow-y: auto; padding: 10px 16px 6px; }
+  .foot {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-top: 1px solid #e3e6ea; background: #fafbfc;
+  }
+  .foot .sp { flex: 1 1 auto; }
+  .foot button { flex: 0 0 auto; min-width: 84px; height: 28px; }
+
+  h3 {
+    margin: 0 0 8px; padding-bottom: 5px;
+    font-size: 13px; font-weight: 600; color: #1f2328;
+    border-bottom: 1px solid #e3e6ea;
+  }
+  .sec { margin-bottom: 11px; }
+  .sec:last-child { margin-bottom: 4px; }
+  .cols { display: flex; gap: 20px; align-items: flex-start; }
+  .col { flex: 1 1 0; min-width: 0; }
+
+  .row { display: flex; align-items: center; margin-bottom: 4px; gap: 8px; }
+  .row label { flex: 0 0 72px; color: #4a515a; }
+  .row .unit { flex: 0 0 auto; color: #8a9199; font-size: 12px; min-width: 26px; }
+  input[type=text], input[type=number] {
+    flex: 1 1 auto; min-width: 0; height: 24px; padding: 1px 7px;
+    border: 1px solid #d0d5db; border-radius: 3px;
+    font-size: 13px; font-family: inherit; color: #1f2328; background: #fff;
+  }
+  input[type=text]:focus, input[type=number]:focus {
+    outline: none; border-color: #c8161d; box-shadow: 0 0 0 2px rgba(200,22,29,.12);
+  }
+  input[type=number] { flex: 0 0 72px; text-align: right; }
+  select {
+    flex: 1 1 auto; min-width: 0; height: 24px; padding: 1px 6px;
+    border: 1px solid #d0d5db; border-radius: 3px;
+    font-size: 13px; font-family: inherit; color: #1f2328; background: #fff;
+  }
+  select:focus { outline: none; border-color: #c8161d; }
+  .grid2 { display: flex; gap: 10px; }
+  .grid2 .row { flex: 1 1 0; }
+  .grid2 .row label { flex: 0 0 30px; }
+  .chk { display: flex; align-items: center; margin-bottom: 3px; gap: 7px; cursor: pointer; }
+  .chk input { margin: 0; }
+  .hint { margin: 2px 0 0; color: #8a9199; font-size: 12px; line-height: 1.45; }
+  button {
+    border-radius: 3px; cursor: pointer; font-size: 13px; font-family: inherit;
+    border: 1px solid #d0d5db; background: #f6f7f9; color: #1f2328;
+  }
+  button:hover { background: #eceef1; }
+  button.primary { border-color: #c8161d; background: #c8161d; color: #fff; }
+  button.primary:hover { background: #a81218; }
+  #msg { font-size: 12px; color: #1a7f37; }
+  #msg.err { color: #c8161d; }
+  .pathrow { display: flex; gap: 6px; }
+  .pathrow input { flex: 1 1 auto; }
+  .pathrow button { flex: 0 0 52px; height: 26px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="main">
+
+  <div class="cols">
+    <!-- 左栏：版面 -->
+    <div class="col">
+      <div class="sec">
+        <h3>页边距（毫米）</h3>
+        <div class="grid2">
+          <div class="row"><label>上</label><input type="number" id="top" step="0.1"><span class="unit">mm</span></div>
+          <div class="row"><label>下</label><input type="number" id="bottom" step="0.1"><span class="unit">mm</span></div>
+        </div>
+        <div class="grid2">
+          <div class="row"><label>左</label><input type="number" id="left" step="0.1"><span class="unit">mm</span></div>
+          <div class="row"><label>右</label><input type="number" id="right" step="0.1"><span class="unit">mm</span></div>
+        </div>
+        <div class="grid2">
+          <div class="row"><label>页眉</label><input type="number" id="header" step="0.1"><span class="unit">mm</span></div>
+          <div class="row"><label>页脚</label><input type="number" id="footer" step="0.1"><span class="unit">mm</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>版心</h3>
+        <div class="grid2">
+          <div class="row"><label>行</label><input type="number" id="lines" step="1"><span class="unit">行/页</span></div>
+          <div class="row"><label>字</label><input type="number" id="chars" step="1"><span class="unit">字/行</span></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="useGrid"> 启用公文版式（文档网格）</label>
+        <p class="hint">公文标准为每页 22 行、每行 28 字。</p>
+      </div>
+
+      <div class="sec">
+        <h3>行距</h3>
+        <div class="row"><label>方式</label>
+          <select id="lineSpacingMode">
+            <option value="fixed">固定值</option>
+            <option value="grid">单倍（贴文档网格）</option>
+          </select>
+        </div>
+        <div class="row" id="lineSpacingRow"><label>行距</label>
+          <input type="number" id="lineSpacingPt" step="0.5" min="1"><span class="unit">磅</span>
+        </div>
+        <p class="hint">固定值常用 28–30 磅；选单倍则按每页 22 行自动贴合版心。</p>
+      </div>
+
+      <div class="sec">
+        <h3>字号（磅）</h3>
+        <div class="grid2">
+          <div class="row"><label>标题</label><input type="number" id="sizeTitle" step="0.5"></div>
+          <div class="row"><label>层级</label><input type="number" id="sizeHeading" step="0.5"></div>
+        </div>
+        <div class="grid2">
+          <div class="row"><label>正文</label><input type="number" id="sizeBody" step="0.5"></div>
+          <div class="row"><label>版记</label><input type="number" id="sizeFoot" step="0.5"></div>
+        </div>
+        <div class="grid2">
+          <div class="row"><label>页码</label><input type="number" id="sizePage" step="0.5"></div>
+          <div class="row"></div>
+        </div>
+        <p class="hint">WPS 字号只接受 0.5 磅步进。二号 22、三号 16、四号 14。</p>
+      </div>
+
+      <div class="sec">
+        <h3>公章图片</h3>
+        <div class="pathrow">
+          <input type="text" id="sealPath" placeholder="/home/用户/图片/公章.png">
+          <button type="button" id="browse">浏览</button>
+        </div>
+        <p class="hint">填写公章图片的完整路径（支持 PNG / JPG）。</p>
+      </div>
+    </div>
+
+    <!-- 右栏：字体与选项 -->
+    <div class="col">
+      <div class="sec">
+        <h3>字体</h3>
+        <div class="row"><label>标题</label><input type="text" id="fontTitle"></div>
+        <div class="row"><label>一级标题</label><input type="text" id="fontH1"></div>
+        <div class="row"><label>二级标题</label><input type="text" id="fontH2"></div>
+        <div class="row"><label>三级标题</label><input type="text" id="fontH3"></div>
+        <div class="row"><label>四级标题</label><input type="text" id="fontH4"></div>
+        <div class="row"><label>正文</label><input type="text" id="fontBody"></div>
+        <div class="row"><label>版头/密级</label><input type="text" id="fontHead"></div>
+        <div class="row"><label>签发人</label><input type="text" id="fontSigner"></div>
+        <div class="row"><label>版记</label><input type="text" id="fontFoot"></div>
+        <div class="row"><label>页码</label><input type="text" id="fontPage"></div>
+        <div class="row"><label>西文字体</label><input type="text" id="fontLatin"></div>
+        <p class="hint">请填写本机已安装的字体名。文档拿到 Windows 上打开时，可改回「黑体」「仿宋_GB2312」等标准名。</p>
+      </div>
+
+      <div class="sec">
+        <h3>一键排版选项</h3>
+        <label class="chk"><input type="checkbox" id="autoClean"> 清理（软回车转段落、删多余空格与空行）</label>
+        <label class="chk"><input type="checkbox" id="autoPage"> 版面设置与公文样式</label>
+        <label class="chk"><input type="checkbox" id="autoTitle"> 识别并设置主标题</label>
+        <label class="chk"><input type="checkbox" id="autoHeading"> 识别并设置层级标题</label>
+        <label class="chk"><input type="checkbox" id="autoBody"> 设置正文格式</label>
+        <label class="chk"><input type="checkbox" id="autoIndent"> 正文首行缩进 2 字符</label>
+        <label class="chk"><input type="checkbox" id="autoSign"> 识别落款（署名与成文日期）</label>
+        <label class="chk"><input type="checkbox" id="autoPageNumber"> 插入页码</label>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot">
+  <span id="msg"></span>
+  <span class="sp"></span>
+  <button type="button" id="reset">恢复默认</button>
+  <button type="button" id="cancel">取消</button>
+  <button type="button" class="primary" id="apply">应用并保存</button>
+</div>
+
+<script src="gw-core.js"></script>
+<script src="pane.js"></script>
+</body>
+</html>
