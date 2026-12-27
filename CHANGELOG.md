@@ -2,6 +2,7 @@
 
 ## 未发布
 
+- 新增 Microsoft Word for Mac 版（beta，`word-mac/`）：VBA 全局模板移植，功能区「公文」选项卡与 WPS 版一致，Fluent 线性图标，原生 Swift 对话框（设置 37 字段/发文机关多行/密码/图片导出）；2026-12-27 Word 16.118.1 实测一键排版可用，段首空格清理、主送顶格、落款右空四字均已验证；Release 附 `wenshu-word-mac-beta.zip`
 - 新增 WPS for Mac 适配：`mac/install-mac.sh` / `mac/uninstall-mac.sh`，与麒麟版同一套加载项代码，Mac mini（Apple Silicon）实测选项卡与一键排版可用
 - README 补充 Mac 安装方式，修正克隆地址
 

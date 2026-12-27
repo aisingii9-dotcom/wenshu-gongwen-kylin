@@ -1,12 +1,12 @@
 # 文枢公文排版助手
 
-WPS Office 加载项（银河麒麟 / Linux / macOS）。按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。
+公文排版助手，覆盖银河麒麟 WPS、WPS for Mac 与 Microsoft Word for Mac。按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。
 
 ![排版前后对比](screenshots/03-排版前后对比.png)
 
 > 左：排版前　右：点击「一键排版」后
 
-「文枢」取"文章枢纽"之意，面向银河麒麟 + WPS Linux，并已适配 WPS for Mac，基于开源项目
+「文枢」取"文章枢纽"之意，面向银河麒麟 + WPS Linux，已适配 WPS for Mac，并移植了 Microsoft Word for Mac 版（VBA 全局模板，beta），基于开源项目
 [小恐龙公文排版助手](https://github.com/xkonglong/gw)（Windows 上的 Word/WPS VSTO 加载项）改写为
 **WPS JS 加载项**，直接操作 WPS 中当前打开的文档。
 
@@ -77,6 +77,20 @@ bash mac/install-mac.sh
 
 脚本把加载项装入 WPS Mac 的 jsaddons 目录（沙盒版/国际版/非沙盒版均覆盖，已有其他加载项时合并保留）。装完完全退出 WPS（⌘Q）再重开，文字文档功能区出现 **「公文」** 选项卡。卸载：`bash mac/uninstall-mac.sh`。详见 [mac/README.md](mac/README.md)。
 
+### 方式四：Microsoft Word for Mac（beta）
+
+```bash
+git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
+cd wenshu-gongwen-kylin/word-mac
+bash install-word-mac.sh   # 先完全退出 Word
+```
+
+VBA 全局模板版，功能区「公文」选项卡与 WPS 版一致（Fluent 线性图标、按工作流分组），
+原生 Swift 对话框处理设置/发文机关/密码/图片导出。2026-12-27 在 Word 16.118.1 实测
+一键排版可用（含段首空格清理）。宏安全需允许启用宏。构建与 customUI 避坑见
+[word-mac/README.md](word-mac/README.md)，也可直接下 Release 里的
+`wenshu-word-mac-beta.zip`。
+
 ## 使用
 
 打开公文 → 点击「公文」选项卡 → **一键排版**。
@@ -138,8 +152,15 @@ wenshu-gongwen-kylin/
 │   ├── pane.js           对话框逻辑
 │   ├── install.sh        安装脚本
 │   └── uninstall.sh      卸载脚本
-├── dist/                 DEB 安装包（架构无关 .deb）
-│   └── wenshu-gongwen-kylin_1.0.0_all.deb
+├── mac/                  WPS for Mac 安装/卸载脚本
+├── word-mac/             Microsoft Word for Mac 版（VBA 模板 beta）
+│   ├── WenShuGW.dotm     已构建模板（可直接安装）
+│   ├── src/              VBA 源码 + customUI + 图标
+│   ├── dialog/           原生对话框（Swift/AppleScript）
+│   └── install-word-mac.sh
+├── dist/                 安装包（.deb / .dmg）
+│   ├── wenshu-gongwen-kylin_1.0.0_all.deb
+│   └── wenshu-gongwen-mac_1.0.0.dmg
 ├── docs/                 文档
 ├── examples/             示例文档（排版前 / 排版后）
 ├── screenshots/          截图
@@ -182,7 +203,8 @@ rm -rf ~/.local/share/Kingsoft/wps/addons/data/linux-aarch64/cef/1/jsapi/cache
 - 表格内文字不参与一键排版（可用选中范围的方式单独处理）
 - 公章图片需先在「页面设置」里填完整路径（加载项内无法弹出系统文件对话框）
 - 「生成 PNG/JPG 图片副本」WPS Linux 无整篇导出能力，会提示改用 WPS 菜单「文件 → 输出为图片」
-- 未移植原项目的：朗读、版头 `.dotx` 模板、VBA 脚本
+- 未移植原项目的：朗读、版头 `.dotx` 模板
+- Word for Mac 版为 beta：模板未签名，首次需在宏安全里允许启用宏；本机缺仿宋_GB2312/楷体_GB2312/方正小标宋简体时为替代显示，装字体后即正常
 
 ## 致谢
 
