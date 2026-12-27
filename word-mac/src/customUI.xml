@@ -12,14 +12,18 @@
 </box>
 </group>
 
-<group id="gwGText" label="标题正文">
+<group id="gwGText" label="标题与正文">
 <box id="gwBoxTitleBody" boxStyle="vertical">
 <button id="gwTitle" image="gwTitle-small" label="标题" screentip="公文标题" supertip="设置公文标题格式：二号方正小标宋，居中" onAction="gwTitle" />
 <button id="gwBody" image="gwBody-small" label="正文" screentip="公文正文" supertip="设置所选文字为正文格式：仿宋三号，首行缩进 2 字符" onAction="gwBody" />
 </box>
 <box id="gwBoxHeading" boxStyle="vertical">
 <button id="gwH1" image="gwH1-small" label="一级" screentip="一级标题" supertip="一级标题：一、黑体三号，缩进 2 字符" onAction="gwH1" />
+<button id="gwH3" image="gwH3-small" label="三级" screentip="三级标题" supertip="三级标题：1. 仿宋三号，缩进 2 字符" onAction="gwH3" />
+</box>
+<box id="gwBoxHeading24" boxStyle="vertical">
 <button id="gwH2" image="gwH2-small" label="二级" screentip="二级标题" supertip="二级标题：（一）楷体三号，缩进 2 字符" onAction="gwH2" />
+<button id="gwH4" image="gwH4-small" label="四级" screentip="四级标题" supertip="四级标题：（1）仿宋三号，缩进 2 字符" onAction="gwH4" />
 </box>
 <box id="gwBoxFontMark" boxStyle="vertical">
 <splitButton id="gwFontMenuSB"><button id="gwFontMenu" label="字体" screentip="常用字体与批量替换" supertip="快速套用常用公文字体，或批量替换文档中的字体" image="gwFontMenu-small" onAction="gwFontHead" /><menu id="gwFontMenuMenu">
@@ -27,12 +31,12 @@
 <button id="gwName" label="三号楷体" supertip="公文中常用于签发人姓名" onAction="gwFontSigner" />
 <button id="gwFoot" label="四号仿宋" supertip="公文中常用于版记部分的文字" onAction="gwFontFoot" />
 <button id="gwTitleHei" label="二号黑体标题" supertip="设置所选文字为二号黑体居中标题" onAction="gwTitleHei" />
-<button id="gwFS2GB" label="仿宋 → 仿宋_GB2312" onAction="gwFS2GB" />
-<button id="gwGB2FS" label="仿宋_GB2312 → 仿宋" onAction="gwGB2FS" />
-<button id="gwKT2GB" label="楷体 → 楷体_GB2312" onAction="gwKT2GB" />
-<button id="gwGB2KT" label="楷体_GB2312 → 楷体" onAction="gwGB2KT" />
-<button id="gwBS2HT" label="方正小标宋 → 黑体" onAction="gwBS2HT" />
-<button id="gwHT2BS" label="黑体 → 方正小标宋简体" onAction="gwHT2BS" />
+<button id="gwFS2GB" label="仿宋 → 仿宋_GB2312" supertip="全文批量替换字体名" onAction="gwFS2GB" />
+<button id="gwGB2FS" label="仿宋_GB2312 → 仿宋" supertip="全文批量替换字体名" onAction="gwGB2FS" />
+<button id="gwKT2GB" label="楷体 → 楷体_GB2312" supertip="全文批量替换字体名" onAction="gwKT2GB" />
+<button id="gwGB2KT" label="楷体_GB2312 → 楷体" supertip="全文批量替换字体名" onAction="gwGB2KT" />
+<button id="gwBS2HT" label="方正小标宋 → 黑体" supertip="全文批量替换字体名" onAction="gwBS2HT" />
+<button id="gwHT2BS" label="黑体 → 方正小标宋简体" supertip="全文批量替换字体名" onAction="gwHT2BS" />
 </menu></splitButton>
 <splitButton id="gwMarkMenuSB"><button id="gwMarkMenu" label="标记" screentip="文字标记：着重号与隐藏文字" supertip="点箭头打开菜单：给选定文字加着重号，或设为隐藏文字" image="gwMarkMenu-small" onAction="gwMarkHint" /><menu id="gwMarkMenuMenu">
 <toggleButton id="gwUnderDot" label="着重号" screentip="给选定文字加着重号" supertip="中文排版特有的强调格式" onAction="gwEmphasis" getPressed="gwGetPressed" />
@@ -47,6 +51,7 @@
 
 <group id="gwGTools" label="排版工具">
 <splitButton id="gwFmtMenuSB" size="large"><button id="gwFmtMenu" label="工具" screentip="排版工具" supertip="常用的文字替换与格式工具（断行重排、删空行、中英文加空格等）" image="gwFmtMenu" onAction="gwToolsHint" /><menu id="gwFmtMenuMenu">
+<button id="gwFlatten" label="段落顶格" supertip="取消所选段落的缩进，顶格排版" onAction="gwFlatten" />
 <button id="gwReflow" label="断行重排" supertip="恢复不正确的换行（全文）" onAction="gwReflow" />
 <button id="gwBr2p" label="换行符转回车" supertip="转换文档中所有软回车（全文）" onAction="gwBr2p" />
 <button id="gwDelSpace" label="删除所有空白" supertip="删除文档中所有空格与制表符（全文）" onAction="gwDelSpace" />
@@ -67,7 +72,7 @@
 <button id="gwInsertPaper" image="gwInsertPaper-small" label="横页" screentip="插入横向页面" supertip="在当前位置之后插入一个横向的 A4 页面" onAction="gwLandscape" />
 </box>
 <box id="gwBoxBreakLine" boxStyle="vertical">
-<button id="gwPageBreak" image="gwPageBreak-small" label="分页" screentip="插入分页符" onAction="gwPageBreak" />
+<button id="gwPageBreak" image="gwPageBreak-small" label="分页" screentip="插入分页符" supertip="在光标处插入分页符" onAction="gwPageBreak" />
 <splitButton id="gwLineMenuSB"><button id="gwLineMenu" label="横线" screentip="插入横线" supertip="插入间隔线或版记线" image="gwLineMenu-small" onAction="gwRedLine" /><menu id="gwLineMenuMenu">
 <button id="gwLine1" label="红色间隔线" supertip="插入红色间隔线（反线）" onAction="gwRedLine" />
 <button id="gwLine2" label="单行版记线" supertip="插入单行版记线" onAction="gwFootLine1" />
@@ -147,7 +152,7 @@
 
 <group id="gwGHelp" label="帮助">
 <box id="gwBoxHelp" boxStyle="vertical">
-<button id="gwHelp" image="gwHelp-small" label="说明" screentip="使用说明" onAction="gwHelp" />
+<button id="gwHelp" image="gwHelp-small" label="说明" screentip="使用说明" supertip="打开文枢使用说明" onAction="gwHelp" />
 <button id="gwAbout" image="gwAbout-small" label="关于" screentip="关于插件" supertip="基于开源项目「小恐龙公文排版助手」改写的 WPS 加载项" onAction="gwAbout" />
 </box>
 </group>

@@ -1520,6 +1520,18 @@ Public Sub gwIndent(control As IRibbonControl)
     MsgBox "已设置首行缩进 2 字符（" & ps.Count & " 段）。", vbInformation, "文枢"
 End Sub
 
+Public Sub gwFlatten(control As IRibbonControl)
+    ' 段落顶格：取消首行/左缩进（与 WPS 版 gwFlatten 对齐）
+    Dim p As Paragraph, n As Long
+    On Error Resume Next
+    For Each p In Selection.Paragraphs
+        p.Format.FirstLineIndent = 0
+        p.Format.LeftIndent = 0
+        n = n + 1
+    Next p
+    MsgBox "已取消缩进（" & n & " 段）。", vbInformation, "文枢公文排版"
+End Sub
+
 Public Sub gwHeadNoLine(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelHeaderLine(d)
@@ -1629,6 +1641,8 @@ Public Sub gwTitleHei(control As IRibbonControl): ApplyToTargets "titleHei": End
 Public Sub gwBody(control As IRibbonControl): ApplyToTargets "body": End Sub
 Public Sub gwH1(control As IRibbonControl): ApplyToTargets "heading", 1: End Sub
 Public Sub gwH2(control As IRibbonControl): ApplyToTargets "heading", 2: End Sub
+Public Sub gwH3(control As IRibbonControl): ApplyToTargets "heading", 3: End Sub
+Public Sub gwH4(control As IRibbonControl): ApplyToTargets "heading", 4: End Sub
 Public Sub gwFontHead(control As IRibbonControl): ApplyToTargets "head": End Sub
 Public Sub gwFontSigner(control As IRibbonControl): ApplyToTargets "signer": End Sub
 Public Sub gwFontFoot(control As IRibbonControl): ApplyToTargets "foot": End Sub

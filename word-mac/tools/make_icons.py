@@ -113,6 +113,14 @@ def _heading(num):
 
 def gwH1(): return _heading("1")
 def gwH2(): return _heading("2")
+def gwH3(): return _heading("3")
+def gwH4(): return _heading("4")
+
+def gwFlatten():
+    im, d = canvas()
+    line(d, [(44, 52), (44, 204)], fill=RED)
+    textlines(d, 44, 212, [84, 128, 172])
+    return im
 
 def gwFontMenu():
     im, d = canvas()
