@@ -4,7 +4,7 @@ set -e
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 NAME="WenShu"
-VERSION="1.0.0"
+VERSION="1.0.1"
 D="$HOME/.local/share/Kingsoft/wps/jsaddons"
 DIR="$D/${NAME}_${VERSION}"
 
@@ -19,6 +19,7 @@ if ps -eo comm | grep -q -x -E "wps|et|wpp"; then
 fi
 
 mkdir -p "$D"
+rm -rf "$D"/${NAME}_*/  # 清理旧版本目录，升版不留残留
 rm -rf "$DIR"
 mkdir -p "$DIR"
 

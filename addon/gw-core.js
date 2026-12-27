@@ -1102,9 +1102,9 @@ var GW = (function () {
       }
     }
 
-    // 5. 找成文日期（最后一个日期段）
+    // 5. 找成文日期（最后一个日期段）；autoSign 关则不识别落款，日期/署名按正文处理
     var datePos = -1;
-    for (var m = idxs.length - 1; m >= start; m--) {
+    for (var m = c.autoSign ? idxs.length - 1 : start - 1; m >= start; m--) {
       if (isDate(texts[idxs[m]])) { datePos = m; break; }
     }
 

@@ -169,6 +169,11 @@
         <label class="chk"><input type="checkbox" id="autoIndent"> 正文首行缩进 2 字符</label>
         <label class="chk"><input type="checkbox" id="autoSign"> 识别落款（署名与成文日期）</label>
         <label class="chk"><input type="checkbox" id="autoPageNumber"> 插入页码</label>
+        <label class="chk"><input type="checkbox" id="autoSpacing"> 段落间距（标题/附件/落款空行）</label>
+        <div class="row"><label>页码位置</label><select id="pageNumberMode"><option value="outside">国标（单页右、双页左）</option><option value="center">居中</option></select></div>
+        <div class="row"><label>标题后空行</label><input type="number" id="blankAfterTitle" min="0" max="5" step="1"></div>
+        <div class="row"><label>附件前空行</label><input type="number" id="blankBeforeAttach" min="0" max="5" step="1"></div>
+        <div class="row"><label>落款前空行</label><input type="number" id="blankBeforeSign" min="0" max="5" step="1"></div>
       </div>
     </div>
   </div>

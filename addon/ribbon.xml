@@ -41,6 +41,7 @@
             <button id="gwE2C" label="标点符号(英转中)" supertip="转换为中文全角标点" onAction="gwE2C"/>
             <button id="gwC2E" label="标点符号(中转英)" supertip="转换为英文半角标点" onAction="gwC2E"/>
             <button id="gwClearColor" label="颜色恢复自动" supertip="清除手动设置的字体颜色" onAction="gwClearColor"/>
+            <button id="gwFlatten" label="段落顶格" supertip="取消所选段落的缩进，顶格排版" onAction="gwFlatten"/>
           </menu>
         </group>
 
@@ -58,11 +59,15 @@
                     onAction="gwTitle"/>
             <button id="gwH1" imageMso="Numbering" label="一级标题" screentip="一级标题"
                     supertip="一级标题：一、黑体三号，缩进 2 字符" onAction="gwH1"/>
+            <button id="gwH3" imageMso="Numbering" label="三级标题" screentip="三级标题"
+                    supertip="三级标题：1. 仿宋三号，缩进 2 字符" onAction="gwH3"/>
           </box>
           <separator id="gwSepH1"/>
           <box id="gwBoxHeading2" boxStyle="vertical">
             <button id="gwH2" imageMso="Numbering" label="二级标题" screentip="二级标题"
                     supertip="二级标题：（一）楷体三号，缩进 2 字符" onAction="gwH2"/>
+            <button id="gwH4" imageMso="Numbering" label="四级标题" screentip="四级标题"
+                    supertip="四级标题：（1）仿宋三号，缩进 2 字符" onAction="gwH4"/>
             <menu id="gwFontMenu" imageMso="Zoom"
                   label="字体" screentip="常用字体与批量替换"
                   supertip="快速套用常用公文字体，或批量替换文档中的字体">

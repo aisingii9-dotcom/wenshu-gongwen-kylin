@@ -2,7 +2,7 @@
 for D in "$HOME/Library/Containers/com.kingsoft.wpsoffice.mac/Data/.kingsoft/wps/jsaddons" \
          "$HOME/Library/Containers/com.kingsoft.wpsoffice.mac.global/Data/.kingsoft/wps/jsaddons" \
          "$HOME/Library/Application Support/Kingsoft/wps/jsaddons"; do
-  rm -rf "$D/WenShu_1.0.0"
+  rm -rf "$D"/WenShu_*/  # 所有版本目录一并清
   [ -f "$D/publish.xml" ] && python3 - "$D/publish.xml" <<'PY'
 import sys,re
 p=sys.argv[1]; s=open(p).read()

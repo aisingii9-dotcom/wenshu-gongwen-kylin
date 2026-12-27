@@ -56,7 +56,9 @@ Mac 出错时静默不显示、且不在功能区自定义列表出现。以下�
 5. 裸 `<menu>` 放 group 里整卡消失；菜单必须包进 `<splitButton>`，
    且 `<menu>` 内部不能有 `<separator>`（group 层可以）。
 6. 补 `customUI/_rels/customUI.xml.rels` 空关系部件。
-7. 本版去掉了 `onLoad="Ribbon_Load"` 与 keytip（未逐项验证是否必需，
+7. `_rels/.rels` 与 `[Content_Types].xml` 用字符串插入保留 Word 原生格式，
+   不做 XML 重序列化（与 inject_customui.py 口径一致）。
+   另：本版去掉了 `onLoad="Ribbon_Load"` 与 keytip（未逐项验证是否必需，
    去掉后 toggleButton 的 getPressed 仍可用；如需恢复先单项实测）。
 
 > 构建只需做一次；之后改 `.bas` 重新导入另存即可。安装脚本会把旧的

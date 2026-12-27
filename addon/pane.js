@@ -4,12 +4,12 @@
 
   var NUM_FIELDS = ['top', 'bottom', 'left', 'right', 'header', 'footer',
     'lines', 'chars', 'sizeTitle', 'sizeHeading', 'sizeBody', 'sizeFoot', 'sizePage',
-    'lineSpacingPt'];
-  var SEL_FIELDS = ['lineSpacingMode'];
+    'lineSpacingPt', 'blankAfterTitle', 'blankBeforeAttach', 'blankBeforeSign'];
+  var SEL_FIELDS = ['lineSpacingMode', 'pageNumberMode'];
   var TXT_FIELDS = ['fontTitle', 'fontH1', 'fontH2', 'fontH3', 'fontH4', 'fontBody',
     'fontHead', 'fontSigner', 'fontFoot', 'fontPage', 'fontLatin', 'sealPath'];
   var CHK_FIELDS = ['useGrid', 'autoClean', 'autoPage', 'autoTitle', 'autoHeading',
-    'autoBody', 'autoIndent', 'autoSign', 'autoPageNumber'];
+    'autoBody', 'autoIndent', 'autoSign', 'autoPageNumber', 'autoSpacing'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -31,7 +31,7 @@
     }
     for (i = 0; i < SEL_FIELDS.length; i++) {
       el = $(SEL_FIELDS[i]);
-      if (el) el.value = c[SEL_FIELDS[i]] || 'fixed';
+      if (el) el.value = c[SEL_FIELDS[i]] || (SEL_FIELDS[i] === 'pageNumberMode' ? 'outside' : 'fixed');
     }
     for (i = 0; i < CHK_FIELDS.length; i++) {
       el = $(CHK_FIELDS[i]);

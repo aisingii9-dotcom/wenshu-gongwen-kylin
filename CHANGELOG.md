@@ -1,6 +1,13 @@
 # 变更日志
 
-## 未发布
+## 1.0.1（2026-12-27）
+
+- 修复 WPS 版「识别落款」开关不生效（autoSign 此前从不被一键排版读取）
+- 设置面板补齐此前无 UI 的配置：段落间距开关、页码位置（国标/居中）、标题后/附件前/落款前空行数
+- 功能区补三级标题、四级标题、段落顶格入口（回调此前已有、无按钮）
+- 修复 mac/install-mac.sh 源路径错误（mac/addon 不存在）；升版安装自动清理旧版本目录并更新 publish.xml 版本号，卸载清所有版本
+- 新增 Microsoft Word for Mac 版（beta，word-mac/）与 WPS for Mac 适配（见下）
+
 
 - 新增 Microsoft Word for Mac 版（beta，`word-mac/`）：VBA 全局模板移植，功能区「公文」选项卡与 WPS 版一致，Fluent 线性图标，原生 Swift 对话框（设置 37 字段/发文机关多行/密码/图片导出）；2026-12-27 Word 16.118.1 实测一键排版可用，段首空格清理、主送顶格、落款右空四字均已验证；Release 附 `wenshu-word-mac-beta.zip`
 - 新增 WPS for Mac 适配：`mac/install-mac.sh` / `mac/uninstall-mac.sh`，与麒麟版同一套加载项代码，Mac mini（Apple Silicon）实测选项卡与一键排版可用
