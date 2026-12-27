@@ -1,7 +1,7 @@
 #!/bin/bash
 # 文枢公文排版助手 — WPS Mac 安装
 set -e
-SRC="$(cd "$(dirname "$0")" && pwd)/addon"
+SRC="$(cd "$(dirname "$0")" && pwd)/../addon"
 NAME="WenShu"; VERSION="1.0.0"
 # 沙盒版（官网/App Store 常见）与非沙盒版都装一份
 for D in "$HOME/Library/Containers/com.kingsoft.wpsoffice.mac/Data/.kingsoft/wps/jsaddons" \
