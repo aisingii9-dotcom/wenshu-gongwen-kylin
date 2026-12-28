@@ -22,7 +22,7 @@ function gwAutoFormat(control) {
   GW.guard(function (d) {
     var c = GW.loadConfig();
     var r = GW.autoFormat(d, c);
-    var msg = '【文枢 1.0.6】一键排版完成：标题 ' + r.title + ' 段，层级标题 ' + r.headings +
+    var msg = '【文枢 1.0.3】一键排版完成：标题 ' + r.title + ' 段，层级标题 ' + r.headings +
       ' 段，正文 ' + r.body + ' 段，附件说明 ' + r.attach + ' 段，落款 ' +
       (r.sign + r.date) + ' 段';
     if (r.reflow) msg += '，合并断行 ' + r.reflow + ' 处';

@@ -40,7 +40,7 @@
 银河麒麟桌面版 V10 基于 Debian/Ubuntu，用 `dpkg`/`apt`，可直接装 `.deb`：
 
 ```bash
-sudo dpkg -i dist/wenshu-gongwen-kylin_1.0.6_all.deb
+sudo dpkg -i dist/wenshu-gongwen-kylin_1.0.3_all.deb
 ```
 
 `_all.deb` 表示纯脚本、不分 CPU 架构，arm64（飞腾/鲲鹏）与 x86_64（兆芯/海光）通用。
@@ -65,7 +65,7 @@ cd wenshu-gongwen-kylin/addon
 bash uninstall.sh        # 需先关闭 WPS
 ```
 
-安装位置：`~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.6/`
+安装位置：`~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.3/`
 
 ### 方式三：WPS for Mac
 
@@ -159,8 +159,8 @@ wenshu-gongwen-kylin/
 │   ├── dialog/           原生对话框（Swift/AppleScript）
 │   └── install-word-mac.sh
 ├── dist/                 安装包（.deb / .dmg）
-│   ├── wenshu-gongwen-kylin_1.0.6_all.deb
-│   └── wenshu-gongwen-mac_1.0.6.dmg
+│   ├── wenshu-gongwen-kylin_1.0.3_all.deb
+│   └── wenshu-gongwen-mac_1.0.3.dmg
 ├── docs/                 文档
 ├── examples/             示例文档（排版前 / 排版后）
 ├── screenshots/          截图
