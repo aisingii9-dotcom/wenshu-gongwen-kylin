@@ -21,15 +21,8 @@ function Ribbon_Load(ribbon) {
 function gwAutoFormat(control) {
   GW.guard(function (d) {
     var c = GW.loadConfig();
-    var r = GW.autoFormat(d, c);
-    var msg = '【文枢 1.0.4】一键排版完成：标题 ' + r.title + ' 段，层级标题 ' + r.headings +
-      ' 段，正文 ' + r.body + ' 段，附件说明 ' + r.attach + ' 段，落款 ' +
-      (r.sign + r.date) + ' 段';
-    if (r.reflow) msg += '，合并断行 ' + r.reflow + ' 处';
-    if (r.empty) msg += '，清理空行 ' + r.empty + ' 行';
-    var blanks = (r.blankTitle || 0) + (r.blankAttach || 0) + (r.blankSign || 0);
-    if (blanks) msg += '，插入段落间距 ' + blanks + ' 行';
-    return msg + '。';
+    GW.autoFormat(d, c);
+    // 完成不弹窗，失败由 guard 弹窗报错
   }, '一键排版');
 }
 
