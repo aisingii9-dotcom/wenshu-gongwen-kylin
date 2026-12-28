@@ -227,6 +227,7 @@
             <button id="gwSavePDF" label="生成 PDF 副本" supertip="在文档所在文件夹下生成同名的 .pdf" onAction="gwSavePDF"/>
             <button id="gwSaveDoc" label="生成 DOC 副本" supertip="生成 Word 97/2003 格式的同名 .doc" onAction="gwSaveDoc"/>
             <button id="gwSaveWps" label="生成 WPS 副本" supertip="生成 WPS 格式的同名 .wps" onAction="gwSaveWps"/>
+            <button id="gwSaveImage" label="生成图片副本" supertip="整篇导出为同名 .png 图片" onAction="gwSaveImage"/>
           </menu>
           <box id="gwBoxSafe" boxStyle="vertical">
             <toggleButton id="gwProtect" imageMso="Paste"

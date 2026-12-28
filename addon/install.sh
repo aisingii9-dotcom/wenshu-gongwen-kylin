@@ -4,7 +4,7 @@ set -e
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 NAME="WenShu"
-VERSION="1.0.3"
+VERSION="1.0.4"
 D="$HOME/.local/share/Kingsoft/wps/jsaddons"
 DIR="$D/${NAME}_${VERSION}"
 

@@ -1382,7 +1382,10 @@ var GW = (function () {
     if (kind === 'png' || kind === 'jpg') {
       try {
         out = b.dir + '/' + b.stem + '.' + kind;
+        var orig2 = d.FullName;
+        var origFmt2 = extOf(orig2) === '.docx' ? C.fmtDocx : C.fmtDoc97;
         d.SaveAs2(out, kind === 'png' ? 25 : 26);
+        try { d.SaveAs2(orig2, origFmt2); } catch (e3) { /* 导出后切回原文件失败则保持现状 */ }
         alert('已生成图片副本：\n' + out);
         return true;
       } catch (e2) {
