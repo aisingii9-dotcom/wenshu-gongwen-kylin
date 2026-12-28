@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文档加密</title>
+<style>
+  body { font-family: sans-serif; margin: 24px; color: #222; }
+  label { display: block; margin: 14px 0 6px; font-size: 14px; }
+  input { width: 100%; padding: 8px; font-size: 14px; box-sizing: border-box; }
+  .row { margin-top: 22px; text-align: right; }
+  button { padding: 7px 20px; margin-left: 10px; font-size: 14px; }
+  p { font-size: 12px; color: #666; }
+</style>
+</head>
+<body>
+<label>打开密码（留空表示不设置）</label>
+<input id="openPwd" type="password" autocomplete="new-password">
+<label>修改密码（留空表示不设置）</label>
+<input id="writePwd" type="password" autocomplete="new-password">
+<p>输入时隐藏字符。请务必记住密码，丢失后文档将无法打开。</p>
+<div class="row">
+  <button id="cancel">取消</button>
+  <button id="ok">确定</button>
+</div>
+<script>
+  function done(v) {
+    try { wps.PluginStorage.setItem('gw_pwd_result', JSON.stringify(v)); } catch (e) {}
+    window.close();
+  }
+  document.getElementById('ok').onclick = function () {
+    done({ open: document.getElementById('openPwd').value,
+           write: document.getElementById('writePwd').value });
+  };
+  document.getElementById('cancel').onclick = function () { done(null); };
+  document.getElementById('openPwd').focus();
+</script>
+</body>
+</html>

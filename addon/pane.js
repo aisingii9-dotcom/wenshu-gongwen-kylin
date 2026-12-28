@@ -129,9 +129,8 @@
 
   function reset() {
     if (!window.confirm('确定恢复默认设置吗？')) return;
-    var c = GW.resetConfig();
-    fill(c);
-    say('已恢复默认设置。');
+    fill(GW.DEFAULTS);
+    say('已填入默认设置，点「应用」后才保存；取消不改原配置。');
   }
 
   function browse() {

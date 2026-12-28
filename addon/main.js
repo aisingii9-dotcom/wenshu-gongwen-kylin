@@ -454,10 +454,22 @@ function gwProtect(control) {
 function gwSetPW(control) {
   var d = GW.needDoc();
   if (!d) return false;
-  var openPwd = window.prompt('请输入打开密码（留空表示不设置）：', '');
-  if (openPwd === null) return false;
-  var writePwd = window.prompt('请输入修改密码（留空表示不设置）：', '');
-  if (writePwd === null) return false;
+  var openPwd, writePwd;
+  try {
+    wps.PluginStorage.setItem('gw_pwd_result', '');
+    wps.ShowDialog(gwUrlPath() + '/pwd.html', '文档加密', 420, 320, true);
+    var raw = wps.PluginStorage.getItem('gw_pwd_result');
+    wps.PluginStorage.setItem('gw_pwd_result', '');
+    if (!raw) return false;
+    var r = JSON.parse(raw);
+    if (!r) return false;
+    openPwd = r.open; writePwd = r.write;
+  } catch (e) {
+    openPwd = window.prompt('请输入打开密码（留空表示不设置）：', '');
+    if (openPwd === null) return false;
+    writePwd = window.prompt('请输入修改密码（留空表示不设置）：', '');
+    if (writePwd === null) return false;
+  }
   if (!openPwd && !writePwd) {
     GW.alert('两个密码都为空，未做任何修改。');
     return false;

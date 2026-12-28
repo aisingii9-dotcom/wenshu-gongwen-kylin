@@ -4,7 +4,7 @@ set -e
 BASE="$(cd "$(dirname "$0")" && pwd)"
 # 仓库布局脚本在 mac/ 下、addon 在上一级；DMG 布局两者同级。自动识别。
 if [ -d "$BASE/../addon" ]; then SRC="$BASE/../addon"; else SRC="$BASE/addon"; fi
-NAME="WenShu"; VERSION="1.0.4"
+NAME="WenShu"; VERSION="1.0.5"
 # 沙盒版（官网/App Store 常见）与非沙盒版都装一份
 for D in "$HOME/Library/Containers/com.kingsoft.wpsoffice.mac/Data/.kingsoft/wps/jsaddons" \
          "$HOME/Library/Containers/com.kingsoft.wpsoffice.mac.global/Data/.kingsoft/wps/jsaddons" \

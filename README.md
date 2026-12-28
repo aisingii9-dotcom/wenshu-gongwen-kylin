@@ -4,8 +4,8 @@
 
 | 平台 | 形态 | 安装包 |
 |---|---|---|
-| 银河麒麟 / Linux WPS | WPS JS 加载项 | `wenshu-gongwen-kylin_1.0.4_all.deb` |
-| WPS for Mac | WPS JS 加载项（与 Linux 同一份代码） | `wenshu-gongwen-mac_1.0.4.dmg` |
+| 银河麒麟 / Linux WPS | WPS JS 加载项 | `wenshu-gongwen-kylin_1.0.5_all.deb` |
+| WPS for Mac | WPS JS 加载项（与 Linux 同一份代码） | `wenshu-gongwen-mac_1.0.5.dmg` |
 | Microsoft Word for Mac | VBA 全局模板 + 原生 Swift 对话框 | `wenshu-word-mac-beta.zip` |
 
 下载见 [Releases](https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin/releases)（预发布）。
@@ -104,7 +104,7 @@ Word 版为 VBA 全局模板。无需联网，无需后台服务，不含任何�
 DEB 包（推荐，`all` 架构，arm64 飞腾/鲲鹏与 x86_64 兆芯/海光通用）：
 
 ```bash
-sudo dpkg -i wenshu-gongwen-kylin_1.0.4_all.deb
+sudo dpkg -i wenshu-gongwen-kylin_1.0.5_all.deb
 # 卸载
 sudo dpkg -r wenshu-gongwen-kylin
 ```
@@ -118,7 +118,7 @@ bash install.sh        # 需先关闭 WPS
 bash uninstall.sh      # 卸载
 ```
 
-安装位置 `~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.4/`，升级自动清理旧版本目录，
+安装位置 `~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.5/`，升级自动清理旧版本目录，
 不影响其他加载项。功能区「公文」页签消失时跑 `addon/fix.sh` 自检修复。
 
 ### WPS for Mac

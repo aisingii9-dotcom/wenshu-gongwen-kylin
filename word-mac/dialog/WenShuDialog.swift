@@ -159,6 +159,8 @@ let defaults: [String: String] = [
     "autoClean": "1", "autoPage": "1", "autoTitle": "1", "autoHeading": "1",
     "autoBody": "1", "autoIndent": "1", "autoSign": "1", "autoPageNumber": "1",
     "autoSpacing": "1",
+    "pageNumberMode": "outside", "blankAfterTitle": "1",
+    "blankBeforeAttach": "1", "blankBeforeSign": "2",
 ]
 
 if mode == "settings" {
@@ -193,6 +195,9 @@ if mode == "settings" {
     modePopup.addItems(withTitles: ["固定值", "单倍（贴文档网格）"])
     modePopup.selectItem(at: cur["lineSpacingMode"] == "grid" ? 1 : 0)
 
+    let pagePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    pagePopup.addItems(withTitles: ["国标外侧（单右双左）", "居中"])
+    pagePopup.selectItem(at: cur["pageNumberMode"] == "center" ? 1 : 0)
     let sealField = textField(cur["sealPath"] ?? "", width: 230)
     fields["sealPath"] = sealField
 
@@ -202,6 +207,7 @@ if mode == "settings" {
         var fields: [String: NSTextField] = [:]
         var checks: [String: NSButton] = [:]
         var modePopup: NSPopUpButton!
+        var pagePopup: NSPopUpButton!
         var sealField: NSTextField!
         @objc func browse() {
             let p = NSOpenPanel()
@@ -213,6 +219,7 @@ if mode == "settings" {
             for (k, f) in fields { f.stringValue = defaults[k] ?? "" }
             for (k, b) in checks { b.state = (defaults[k] == "1") ? .on : .off }
             modePopup.selectItem(at: 0)
+            pagePopup.selectItem(at: 0)
         }
         @objc func cancel() { dlg.finish(nil) }
         @objc func apply() {
@@ -220,6 +227,7 @@ if mode == "settings" {
             for (k, f) in fields { out[k] = f.stringValue.trimmingCharacters(in: .whitespaces) }
             for (k, b) in checks { out[k] = (b.state == .on) ? "1" : "0" }
             out["lineSpacingMode"] = modePopup.indexOfSelectedItem == 1 ? "grid" : "fixed"
+            out["pageNumberMode"] = pagePopup.indexOfSelectedItem == 1 ? "center" : "outside"
             if let err = validate(out) {
                 let a = NSAlert()
                 a.messageText = err
@@ -263,7 +271,7 @@ if mode == "settings" {
     }
     let act = Actions()
     act.dlg = dlg; act.fields = fields; act.checks = checks
-    act.modePopup = modePopup; act.sealField = sealField
+    act.modePopup = modePopup; act.pagePopup = pagePopup; act.sealField = sealField
     let browseBtn = NSButton(title: "浏览…", target: act, action: #selector(Actions.browse))
 
     let leftCol = col([
@@ -305,6 +313,10 @@ if mode == "settings" {
         chk("autoSign", "识别落款（署名与成文日期）"),
         chk("autoSpacing", "段落间距（标题后/附件前/落款前空行）"),
         chk("autoPageNumber", "插入页码"),
+        row([label("默认页码位置"), pagePopup]),
+        sectionTitle("段落空行数"),
+        row([num("blankAfterTitle", "标题后", "行"), num("blankBeforeAttach", "附件前", "行")], spacing: 18),
+        num("blankBeforeSign", "落款前", "行"),
     ], spacing: 6)
     act.fields = fields; act.checks = checks
 

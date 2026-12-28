@@ -1184,6 +1184,7 @@ var GW = (function () {
       if (isDate(texts[idxs[m]])) { datePos = m; break; }
     }
 
+    var signDone = {};
     // 6. 逐段处理
     for (var q = start; q < idxs.length; q++) {
       var pi = idxs[q];
@@ -1196,24 +1197,25 @@ var GW = (function () {
         try { p.Style = d.Styles.Item('公文:正文'); } catch (e) { /* 忽略 */ }
         rep.date++;
         anchorBeforeSign = p;      // 默认落款首段是日期
-        // 署名
-        if (q - 1 >= start) {
-          var prevI = idxs[q - 1];
+        // 署名（联合发文多行，最多 6 行，与 Word 版对齐）
+        for (var sq = q - 1, signN = 0; sq >= start && signN < 6; sq--, signN++) {
+          var prevI = idxs[sq];
           var pt = texts[prevI];
           var last = pt.charAt(pt.length - 1);
-          if (pt.length <= 30 && !headingLevel(pt) && !ATTACH.test(pt) &&
-              '。；，：:;、'.indexOf(last) < 0) {
-            var rc = 4 + (t.length - pt.length) / 2;
-            if (rc < 0) rc = 0;
-            fmtBody(paras[prevI], c, false, false);
-            setPara(paras[prevI], { align: C.alignRight, rightChars: rc });
-            try { paras[prevI].Style = d.Styles.Item('公文:正文'); } catch (e2) { /* 忽略 */ }
-            rep.sign++;
-            anchorBeforeSign = paras[prevI];   // 有署名则落款首段是署名
-          }
+          if (!(pt.length <= 30 && !headingLevel(pt) && !ATTACH.test(pt) &&
+              '。；，：:;、'.indexOf(last) < 0)) break;
+          var rc = 4 + (t.length - pt.length) / 2;
+          if (rc < 0) rc = 0;
+          fmtBody(paras[prevI], c, false, false);
+          setPara(paras[prevI], { align: C.alignRight, rightChars: rc });
+          try { paras[prevI].Style = d.Styles.Item('公文:正文'); } catch (e2) { /* 忽略 */ }
+          rep.sign++;
+          anchorBeforeSign = paras[prevI];
+          signDone[sq] = true;
         }
         continue;
       }
+      if (signDone[q]) continue;
       if (ATTACH.test(t)) {
         fmtBody(p, c, false, false);
         setPara(p, { align: C.alignLeft, leftChars: 2 });

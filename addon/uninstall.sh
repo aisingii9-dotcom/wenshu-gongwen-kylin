@@ -1,7 +1,7 @@
 #!/bin/bash
 # 卸载「文枢公文排版助手」WPS 加载项
 NAME="WenShu"
-VERSION="1.0.4"
+VERSION="1.0.5"
 D="$HOME/.local/share/Kingsoft/wps/jsaddons"
 DIR="$D/${NAME}_${VERSION}"
 

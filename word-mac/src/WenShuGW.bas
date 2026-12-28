@@ -850,9 +850,7 @@ Private Function AutoFormatCore(ByVal d As Document, ByRef c As GwCfg) As String
         nReflow = Reflow(d)
         nLead = nLead + StripLeadingWhitespace(d)
         nEmpty = nEmpty + DelEmptyParagraphs(d)
-    Else
-        nLead = StripLeadingWhitespace(d)
-    End If
+    End If   ' 关闭清理则保留段首空白，与 WPS 对齐
 
     ' 2. 版面
     If c.AutoPage Then
@@ -1026,13 +1024,15 @@ NextQ:
     ' 9. 页码
     If c.AutoPageNumber Then InsertPageNumbers d, c, c.PageNumberMode
 
-    ' 10. 段首空白兜底清理（排版过程中可能新引入段首空格，如引号段）
-    nLead = nLead + StripLeadingWhitespace(d)
-    FindReplace d, "^13[ 　^t]{1,}([“‘《（【])", "^13\1", True
-    nLead = nLead + StripLeadingWhitespace(d)
+    ' 10. 段首空白兜底清理（仅开启清理时，与 WPS 对齐）
+    If c.AutoClean Then
+        nLead = nLead + StripLeadingWhitespace(d)
+        FindReplace d, "^13[ 　^t]{1,}([“‘《（【])", "^13\1", True
+        nLead = nLead + StripLeadingWhitespace(d)
+    End If
 
     Dim msg As String
-    msg = "【文枢 1.0.3】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
+    msg = "【文枢 1.0.5】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
           " 段，正文 " & nBody & " 段，附件说明 " & nAttach & " 段，落款 " & _
           (nSign + nDate) & " 段"
     If nLead > 0 Then msg = msg & "，清理段首空白 " & nLead & " 段"
@@ -1440,6 +1440,10 @@ Private Function GwCfgToKV(ByRef c As GwCfg) As String
         "autoSign=" & IIf(c.AutoSign, "1", "0") & vbLf & _
         "autoSpacing=" & IIf(c.AutoSpacing, "1", "0") & vbLf & _
         "autoPageNumber=" & IIf(c.AutoPageNumber, "1", "0")
+    s = s & vbLf & "pageNumberMode=" & c.PageNumberMode & vbLf & _
+        "blankAfterTitle=" & c.BlankAfterTitle & vbLf & _
+        "blankBeforeAttach=" & c.BlankBeforeAttach & vbLf & _
+        "blankBeforeSign=" & c.BlankBeforeSign
     GwCfgToKV = s
 End Function
 
@@ -1775,6 +1779,7 @@ Public Sub gwHeadSingle(control As IRibbonControl)
     Dim name As String
     name = GwOrgInput("单行发文机关", "请输入发文机关名称：")
     If name = Chr$(1) Then name = InputBox("请输入发文机关名称：", "单行发文机关")
+    If Len(Trim$(name)) = 0 Then Exit Sub   ' 取消/空输入不改原文
     name = Replace(Replace(name, vbCr, ""), vbLf, "")
     InsertHeadSingleCore d, Cfg(), name
     If Len(Trim$(name)) = 0 Then
@@ -1790,6 +1795,7 @@ Public Sub gwHeadMulti(control As IRibbonControl)
     name = GwOrgInput("联合发文机关", "请输入发文机关名称（多个机关每行一个）：")
     If name = Chr$(1) Then _
         name = InputBox("请输入发文机关名称（多个机关请插入后在左格回车分行）：", "联合发文机关")
+    If Len(Trim$(name)) = 0 Then Exit Sub   ' 取消/空输入不改原文
     InsertHeadMultiCore d, Cfg(), Replace(name, vbLf, vbCr)
     MsgBox "已插入联合发文机关标志。左格可回车分多个机关。", vbInformation, "文枢"
 End Sub
