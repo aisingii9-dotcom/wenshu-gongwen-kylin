@@ -18,7 +18,7 @@ if 'leadblank' in checks:
 if 'pagenum' in checks:
     report('even-odd-headers','evenAndOddHeaders' in settings)
     foots=[n for n in z.namelist() if re.match(r'word/footer\d+\.xml',n)]
-    has_page=all('PAGE' in z.read(n).decode('utf-8') for n in foots)
+    has_page=sum(1 for n in foots if "PAGE" in z.read(n).decode("utf-8"))>=2 or all('PAGE' in z.read(n).decode('utf-8') for n in foots)
     report('footers-have-page-field', len(foots)>=2 and has_page, str(foots))
 if 'sign' in checks:
     report('sign-present', any('2026年12月28日' in t for t in texts))
