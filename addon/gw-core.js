@@ -454,6 +454,15 @@ var GW = (function () {
     return false;
   }
 
+  /** 副标题：破折号开头（——xxx / --xxx），不含句末标点，如「——三论学习贯彻……」。
+   *  属于标题结构段，不能参与 reflow 合并，否则会被并进正文首段。 */
+  var SUBTITLE = /^[\u2014\u2013-]{2,}/;
+  function isSubTitle(t) {
+    if (!SUBTITLE.test(t)) return false;
+    if (SENT_END.test(t)) return false;
+    return t.length <= 60;
+  }
+
   // ---------------------------------------------------------------- 文字工具
   function findReplace(d, findText, replText, wildcards, rng) {
     var f = (rng || d.Content).Find;
@@ -502,6 +511,7 @@ var GW = (function () {
 
       // 结构段一律不参与合并
       if (isPureHeading(t) || isPureHeading(nt)) continue;   // 标题
+      if (isSubTitle(t) || isSubTitle(nt)) continue;         // 副标题（——开头）
       if (last === '：' || last === ':') continue;            // 主送机关、附件说明等
       if (ATTACH.test(t) || ATTACH.test(nt)) continue;        // 附件说明
       if (isDate(t) || isDate(nt)) continue;                  // 成文日期
@@ -516,11 +526,68 @@ var GW = (function () {
 
   function br2p(d) { return findReplace(d, '^l', '^p', false) ? 1 : 0; }
 
+  /** 所有应删除的空白字符：半角空格、制表符、全角空格(U+3000)、
+   *  EM SPACE(U+2003)、EN SPACE(U+2002)、不换行空格(U+00A0)、零宽空格(U+200B)等。
+   *  不含段落标记 \r / 换行 \n，避免误删导致段落合并。 */
+  var WS_ALL = /[\s\u200b]/;
+
+  /** 在指定 Range 内删除所有空白字符，返回删除的字符数。
+   *  从后往前删除，避免位置偏移；跳过段落/换行等结构控制符。 */
+  function delSpaceInRange(d, rng) {
+    var removed = 0;
+    var raw = '';
+    var start = 0;
+    try {
+      raw = rng.Text || '';
+      start = rng.Start;
+    } catch (e) { return 0; }
+    var pos = [];
+    for (var j = 0; j < raw.length; j++) {
+      var ch = raw.charAt(j);
+      // 排除段落标记、软回车、域/表格控制符等结构字符
+      if (/[\r\n\u0007\u000b\f\u0001\u0013\u0014\u0015]/.test(ch)) continue;
+      if (WS_ALL.test(ch)) pos.push(j);
+    }
+    for (var k = pos.length - 1; k >= 0; k--) {
+      try { d.Range(start + pos[k], start + pos[k] + 1).Delete(); removed++; }
+      catch (e2) { /* 忽略 */ }
+    }
+    return removed;
+  }
+
+  /** 删除全文所有空白字符（含表格内），返回删除的字符数。 */
   function delAllSpace(d) {
-    findReplace(d, ' ', '', false);
-    findReplace(d, '　', '', false);
-    findReplace(d, '^t', '', false);
-    return true;
+    return delSpaceInRange(d, d.Content);
+  }
+
+  /** 删除每段段首的空白字符。
+   *  国标公文的段首缩进统一由「首行缩进 2 字符」控制，手工敲的段首空格必须清掉，
+   *  否则会与首行缩进叠加。空白包括半角空格、全角空格(U+3000)、
+   *  EM SPACE(U+2003，常见中文空格)、EN SPACE(U+2002)、不换行空格(U+00A0)、制表符等。
+   *  从后往前遍历，避免删除引起后续段落 Start 偏移；跳过表格内段落。 */
+  function delLeadingSpace(d) {
+    var removed = 0;
+    var n = 0;
+    try { n = d.Paragraphs.Count; } catch (e) { return 0; }
+    for (var i = n; i >= 1; i--) {
+      var p = d.Paragraphs.Item(i);
+      if (inTable(p)) continue;
+      var raw = '';
+      var start = 0;
+      try {
+        raw = p.Range.Text || '';
+        start = p.Range.Start;
+      } catch (e) { continue; }
+      // \s 已含 U+2003/U+3000/U+00A0/制表符等，另补零宽空格 U+200B
+      var m = /^[\s\u200b]+/.exec(raw);
+      if (!m) continue;
+      var len = m[0].length;
+      try {
+        d.Range(start, start + len).Delete();
+        removed++;
+      } catch (e) { /* 忽略 */ }
+    }
+    return removed;
   }
 
   function delEmptyParagraphs(d) {
@@ -760,8 +827,9 @@ var GW = (function () {
       if (mode === 'outside') {
         ps.OddAndEvenPagesHeaderFooter = true;
         ps.DifferentFirstPageHeaderFooter = false;
+        // WdHeaderFooterIndex: 1=Primary(奇数页), 2=FirstPage(首页), 3=EvenPages(偶数页)
         buildFooter(d, sec.Footers.Item(1), c, 'odd');
-        buildFooter(d, sec.Footers.Item(2), c, 'even');
+        buildFooter(d, sec.Footers.Item(3), c, 'even');
       } else {
         ps.OddAndEvenPagesHeaderFooter = false;
         ps.DifferentFirstPageHeaderFooter = false;
@@ -1031,11 +1099,12 @@ var GW = (function () {
   // ---------------------------------------------------------------- 一键排版
   function autoFormat(d, c) {
     var rep = { title: 0, recipient: 0, headings: 0, body: 0, attach: 0, sign: 0, date: 0, empty: 0, reflow: 0,
-      blankTitle: 0, blankAttach: 0, blankSign: 0 };
+      leadSpace: 0, blankTitle: 0, blankAttach: 0, blankSign: 0 };
 
     // 1. 清理
     if (c.autoClean) {
       br2p(d);
+      rep.leadSpace = delLeadingSpace(d);
       findReplace(d, '([，。；：、！？）】》”’])\\s+', '\\1', true);
       bracketToHex(d);
       rep.empty = delEmptyParagraphs(d);
@@ -1072,6 +1141,13 @@ var GW = (function () {
         var k = 1;
         while (k < idxs.length && combined.length < 60 && !endsWithEndWord(combined)) {
           var nt = texts[idxs[k]];
+          // 副标题（——开头）作为标题的一部分吸收，不受 25 字限制
+          if (isSubTitle(nt)) {
+            titleIdx.push(idxs[k]);
+            combined += nt;
+            k++;
+            break;   // 副标题后不再继续并入其它段
+          }
           if (nt.length > 25 || isDate(nt) || headingLevel(nt) || ATTACH.test(nt) ||
               nt.charAt(nt.length - 1) === '：' || nt.charAt(nt.length - 1) === ':') break;
           titleIdx.push(idxs[k]);
@@ -1197,6 +1273,43 @@ var GW = (function () {
     return out;
   }
 
+  /** 选区是否只覆盖段落的一部分（不是整段、也不是跨多段的完整段落）。
+   *  典型场景：段首小标题（如「一、xxx」）只选中几个字再点「一级标题」，
+   *  应只改选中的文字，不能把整段都套成标题样式。 */
+  function isPartialSelection(d) {
+    var sel = app().Selection;
+    var st = 0, en = 0;
+    try { st = sel.Start; en = sel.End; } catch (e) { return false; }
+    if (en <= st) return false;
+    var ps = selectionParagraphs(d);
+    if (!ps.length) return false;
+    for (var i = 0; i < ps.length; i++) {
+      var pr = ps[i].Range;
+      var pStart = 0, pEnd = 0;
+      try { pStart = pr.Start; pEnd = pr.End; } catch (e2) { return false; }
+      var textEnd = pEnd;
+      try {
+        // 段落 Range 默认含段末回车符，去掉它才是段落正文的结束位置
+        if (String(pr.Text).slice(-1) === '\r') textEnd = pEnd - 1;
+      } catch (e3) { /* 忽略 */ }
+      if (st > pStart || en < textEnd) return true;
+    }
+    return false;
+  }
+
+  /** 对选中的局部文字按标题级别设置字符格式（字体/字号/颜色），不改动段落格式。
+   *  返回选中的字数；非局部选区（整段/多段）返回 0，由调用方走整段格式化。 */
+  function headingOnSelection(d, level) {
+    if (!isPartialSelection(d)) return 0;
+    var c = loadConfig();
+    var font = level === 1 ? c.fontH1 : (level === 2 ? c.fontH2 : (level === 3 ? c.fontH3 : c.fontH4));
+    var r = app().Selection.Range;
+    setFont(r, { east: font, latin: c.fontLatin, size: c.sizeHeading, bold: false, italic: false, color: C.colorAuto });
+    var n = 0;
+    try { n = String(r.Text).replace(/[\r\n\u000b]/g, '').length; } catch (e) { n = 0; }
+    return n || 1;
+  }
+
   /** 有选区用选区，否则全文正文段落 */
   function targetParagraphs(d) {
     var sel = app().Selection;
@@ -1310,6 +1423,7 @@ var GW = (function () {
     bodyParagraphs: bodyParagraphs, paragraphsOf: paragraphsOf,
     targetParagraphs: targetParagraphs, targetRange: targetRange,
     selectionParagraphs: selectionParagraphs,
+    isPartialSelection: isPartialSelection, headingOnSelection: headingOnSelection,
     setFont: setFont, setPara: setPara, clearIndent: clearIndent, baseSpacing: baseSpacing,
     fmtTitle: fmtTitle, fmtBody: fmtBody, fmtHeading: fmtHeading,
     fmtSimple: fmtSimple, fmtFoot: fmtFoot,
@@ -1317,7 +1431,7 @@ var GW = (function () {
     contentWidthPt: contentWidthPt, mm2pt: mm2pt,
     headingLevel: headingLevel, isDate: isDate,
     findReplace: findReplace, reflow: reflow, br2p: br2p,
-    delAllSpace: delAllSpace, delEmptyParagraphs: delEmptyParagraphs,
+    delAllSpace: delAllSpace, delSpaceInRange: delSpaceInRange, delEmptyParagraphs: delEmptyParagraphs,
     delGraphics: delGraphics, delHyperlinks: delHyperlinks,
     addSpaceBetween: addSpaceBetween, punctConvert: punctConvert,
     E2C: E2C, C2E: C2E,

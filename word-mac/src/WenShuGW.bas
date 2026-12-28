@@ -433,6 +433,16 @@ Private Function IsPureHeading(ByVal t As String) As Boolean
     IsPureHeading = Not HasSentEnd(t)
 End Function
 
+' 副标题：破折号开头（——xxx），无句末标点；属标题结构段，不参与断行合并（同步 WPS 1.0.3）
+Private Function IsSubTitle(ByVal t As String) As Boolean
+    If Len(t) > 60 Or Len(t) < 3 Then Exit Function
+    If HasSentEnd(t) Then Exit Function
+    Dim c1 As String, c2 As String
+    c1 = Left$(t, 1): c2 = Mid$(t, 2, 1)
+    IsSubTitle = (InStr(ChrW(&H2014) & ChrW(&H2013) & "-", c1) > 0) _
+                 And (InStr(ChrW(&H2014) & ChrW(&H2013) & "-", c2) > 0)
+End Function
+
 Private Function HeadingLevel(ByVal t As String) As Long
     If Not (IsH1(t) Or IsH2(t) Or IsH3(t) Or IsH4(t)) Then Exit Function
     If HasSentEnd(t) Then Exit Function
@@ -519,7 +529,7 @@ End Function
 ' 段首空白判定：半角空格、制表符、不换行空格、全角空格
 Private Function IsLeadingBlankChar(ByVal ch As String) As Boolean
     Select Case AscW(ch)
-        Case 9, 32, 160, &H3000
+        Case 9, 32, 160, &H2000 To &H200B, &H202F, &H205F, &H3000, &HFEFF
             IsLeadingBlankChar = True
     End Select
 End Function
@@ -564,6 +574,7 @@ Private Function Reflow(ByVal d As Document) As Long
         last = Right$(t, 1)
         If InStr("。！？；”’》）」", last) > 0 Then GoTo NextI
         If IsPureHeading(t) Or IsPureHeading(nt) Then GoTo NextI
+        If IsSubTitle(t) Or IsSubTitle(nt) Then GoTo NextI
         If last = "：" Or last = ":" Then GoTo NextI
         If IsAttach(t) Or IsAttach(nt) Then GoTo NextI
         If IsDateEx(t) Or IsDateEx(nt) Then GoTo NextI
@@ -599,11 +610,21 @@ NextI:
     DelEmptyParagraphs = removed
 End Function
 
-Private Sub DelAllSpace(ByVal d As Document, Optional ByVal rng As Range = Nothing)
-    FindReplace d, " ", "", False, rng
-    FindReplace d, ChrW(&H3000), "", False, rng
-    FindReplace d, "^t", "", False, rng
-End Sub
+' 删除全部 Unicode 空白（同步 WPS 1.0.4）：逐字符扫描，跳过结构符，返回删除处数
+Private Function DelAllSpace(ByVal d As Document, Optional ByVal rng As Range = Nothing) As Long
+    Dim r As Range
+    If rng Is Nothing Then Set r = d.Content Else Set r = rng
+    Dim raw As String, startPos As Long, i As Long, code As Long
+    raw = r.Text: startPos = r.Start
+    For i = Len(raw) To 1 Step -1
+        code = AscW(Mid$(raw, i, 1))
+        Select Case code
+            Case 9, 32, 160, &H2000 To &H200B, &H202F, &H205F, &H3000, &HFEFF
+                d.Range(startPos + i - 1, startPos + i).Delete
+                DelAllSpace = DelAllSpace + 1
+        End Select
+    Next
+End Function
 
 Private Function DelGraphics(ByVal d As Document) As Long
     Dim n As Long, i As Long, s As Shape
@@ -870,6 +891,11 @@ Private Function AutoFormatCore(ByVal d As Document, ByRef c As GwCfg) As String
             combined = t0: k = 2
             Do While k <= nIdx And Len(combined) < 60 And Not EndsWithEndWord(combined)
                 Dim nt As String: nt = texts(idxs(k))
+                If IsSubTitle(nt) Then
+                    combined = combined & nt
+                    k = k + 1
+                    Exit Do
+                End If
                 If Len(nt) > 25 Or IsDateEx(nt) Or HeadingLevel(nt) > 0 Or IsAttach(nt) _
                    Or Right$(nt, 1) = "：" Or Right$(nt, 1) = ":" Then Exit Do
                 combined = combined & nt
@@ -1006,7 +1032,7 @@ NextQ:
     nLead = nLead + StripLeadingWhitespace(d)
 
     Dim msg As String
-    msg = "一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
+    msg = "【文枢 1.0.6】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
           " 段，正文 " & nBody & " 段，附件说明 " & nAttach & " 段，落款 " & _
           (nSign + nDate) & " 段"
     If nLead > 0 Then msg = msg & "，清理段首空白 " & nLead & " 段"
@@ -1557,8 +1583,8 @@ End Sub
 
 Public Sub gwDelSpace(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    DelAllSpace d
-    MsgBox "已删除全部空格与制表符。", vbInformation, "文枢"
+    Dim n As Long: n = DelAllSpace(d)
+    MsgBox "已删除全部空白字符共 " & n & " 处。", vbInformation, "文枢"
 End Sub
 
 Public Sub gwDelSelSpace(control As IRibbonControl)
@@ -1566,8 +1592,8 @@ Public Sub gwDelSelSpace(control As IRibbonControl)
     If Selection.End <= Selection.Start Then
         MsgBox "请先选中要处理的范围。", vbInformation, "文枢": Exit Sub
     End If
-    DelAllSpace d, Selection.Range
-    MsgBox "已删除选定范围内的空格。", vbInformation, "文枢"
+    Dim n As Long: n = DelAllSpace(d, Selection.Range)
+    MsgBox "已删除选定范围内的空白字符共 " & n & " 处。", vbInformation, "文枢"
 End Sub
 
 Public Sub gwDelEmpty(control As IRibbonControl)
@@ -1616,6 +1642,23 @@ End Sub
 Private Sub ApplyToTargets(ByVal kind As String, Optional ByVal level As Long = 0)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim c As GwCfg: c = Cfg()
+    ' 局部选区点标题按钮：只改选中文字字体，不动整段（同步 WPS 1.0.5）
+    If kind = "heading" And Selection.End > Selection.Start Then
+        Dim ps0 As Collection: Set ps0 = TargetParas(d)
+        Dim partial As Boolean, pp As Paragraph
+        For Each pp In ps0
+            If Selection.Start > pp.Range.Start Or Selection.End < pp.Range.End - 1 Then partial = True
+        Next
+        If partial Then
+            Dim fnt As String
+            fnt = Choose(level, c.FontH1, c.FontH2, c.FontH3, c.FontH4)
+            GuardBegin
+            SetFontR Selection.Range, fnt, c.FontLatin, c.SizeHeading
+            GuardEnd
+            MsgBox "已将选中文字设为 " & level & " 级标题字体（段落格式未改动）。", vbInformation, "文枢"
+            Exit Sub
+        End If
+    End If
     Dim ps As Collection, p As Paragraph
     Set ps = TargetParas(d)
     GuardBegin

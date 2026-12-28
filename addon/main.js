@@ -22,7 +22,7 @@ function gwAutoFormat(control) {
   GW.guard(function (d) {
     var c = GW.loadConfig();
     var r = GW.autoFormat(d, c);
-    var msg = '一键排版完成：标题 ' + r.title + ' 段，层级标题 ' + r.headings +
+    var msg = '【文枢 1.0.6】一键排版完成：标题 ' + r.title + ' 段，层级标题 ' + r.headings +
       ' 段，正文 ' + r.body + ' 段，附件说明 ' + r.attach + ' 段，落款 ' +
       (r.sign + r.date) + ' 段';
     if (r.reflow) msg += '，合并断行 ' + r.reflow + ' 处';
@@ -88,8 +88,8 @@ function gwBr2p(control) {
 
 function gwDelSpace(control) {
   GW.guard(function (d) {
-    GW.delAllSpace(d);
-    return '已删除全部空格与制表符。';
+    var n = GW.delAllSpace(d);
+    return '已删除全部空白字符（空格、全角空格、制表符等）共 ' + n + ' 处。';
   }, '删除所有空白');
 }
 
@@ -97,11 +97,8 @@ function gwDelSelSpace(control) {
   GW.guard(function (d) {
     var sel = GW.app().Selection;
     if (sel.End <= sel.Start) return '请先选中要处理的范围。';
-    var r = sel.Range;
-    GW.findReplace(d, ' ', '', false, r);
-    GW.findReplace(d, '　', '', false, r);
-    GW.findReplace(d, '^t', '', false, r);
-    return '已删除选定范围内的空格。';
+    var n = GW.delSpaceInRange(d, sel.Range);
+    return '已删除选定范围内的空白字符共 ' + n + ' 处。';
   }, '删除空格');
 }
 
@@ -188,6 +185,11 @@ function gwBody(control) {
 function gwHeading(level) {
   return function (control) {
     GW.guard(function (d) {
+      // 只选中段落里的小标题几个字时，只改选中文字，不动整段
+      var partial = GW.headingOnSelection(d, level);
+      if (partial) {
+        return '已将选中的 ' + partial + ' 个字设为 ' + level + ' 级标题字体（段落格式未改动）。';
+      }
       var c = GW.loadConfig();
       var ps = GW.targetParagraphs(d);
       for (var i = 0; i < ps.length; i++) GW.fmtHeading(ps[i], level, c);
