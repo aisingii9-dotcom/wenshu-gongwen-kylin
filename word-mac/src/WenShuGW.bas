@@ -1341,7 +1341,7 @@ Public Sub gwAutoFormat(control As IRibbonControl)
     Dim msg As String
     msg = AutoFormatCore(d, Cfg())
     GuardEnd
-    MsgBox msg, vbInformation, "文枢"
+    Application.StatusBar = msg
     Exit Sub
 Fail:
     GuardEnd
