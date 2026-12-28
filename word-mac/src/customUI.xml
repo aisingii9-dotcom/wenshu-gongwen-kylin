@@ -9,9 +9,20 @@
 <separator id="gwSepIndent" /><box id="gwBoxIndent" boxStyle="vertical">
 <button id="gwIndent" image="gwIndent-small" label="中文缩进" screentip="中文缩进" supertip="首行缩进 2 字符" onAction="gwIndent" />
 <button id="gwHeadNoLine" image="gwHeadNoLine-small" label="删页眉线" screentip="删除页眉横线" supertip="清除空页眉段落上的横线" onAction="gwHeadNoLine" />
-</box>
-
-</group>
+</box><splitButton id="gwFmtMenuSB" size="large"><button id="gwFmtMenu" label="排版工具" screentip="排版工具" supertip="常用的文字替换与格式工具（断行重排、删空行、中英文加空格等）" image="gwFmtMenu" onAction="gwToolsHint" /><menu id="gwFmtMenuMenu">
+<button id="gwFlatten" label="段落顶格" supertip="取消所选段落的缩进，顶格排版" onAction="gwFlatten" />
+<button id="gwReflow" label="断行重排" supertip="恢复不正确的换行（全文）" onAction="gwReflow" />
+<button id="gwBr2p" label="换行符转回车" supertip="转换文档中所有软回车（全文）" onAction="gwBr2p" />
+<button id="gwDelSpace" label="删除所有空白" supertip="删除文档中所有空格与制表符（全文）" onAction="gwDelSpace" />
+<button id="gwDelSelSpace" label="删除空格(选定范围)" supertip="仅删除选定范围内的空格" onAction="gwDelSelSpace" />
+<button id="gwDelEmpty" label="删除所有空行" supertip="删除文档中所有空段落（全文）" onAction="gwDelEmpty" />
+<button id="gwDelGraphic" label="删除图片图表" supertip="删除文档中所有图片、图表、SmartART" onAction="gwDelGraphic" />
+<button id="gwDelLinks" label="删除超链接" supertip="删除文档中所有超链接" onAction="gwDelLinks" />
+<button id="gwAddSpace" label="中英文之间添加空格" supertip="在中文和英文/数字之间添加半角空格" onAction="gwAddSpace" />
+<button id="gwE2C" label="标点符号(英转中)" supertip="转换为中文全角标点" onAction="gwE2C" />
+<button id="gwC2E" label="标点符号(中转英)" supertip="转换为英文半角标点" onAction="gwC2E" />
+<button id="gwClearColor" label="颜色恢复自动" supertip="清除手动设置的字体颜色" onAction="gwClearColor" />
+</menu></splitButton></group>
 <group id="gwG2" label="标题与正文">
 <button id="gwBody" image="gwBody" label="正文" screentip="公文正文" supertip="设置所选文字为正文格式：仿宋三号，首行缩进 2 字符" onAction="gwBody" size="large" />
 <box id="gwBoxHeading" boxStyle="vertical"><button id="gwTitle" image="gwTitle-small" label="公文标题" screentip="公文标题" supertip="设置公文标题格式：二号方正小标宋，居中" onAction="gwTitle" /><button id="gwH1" image="gwH1-small" label="一级标题" screentip="一级标题" supertip="一级标题：一、黑体三号，缩进 2 字符" onAction="gwH1" /></box><box id="gwBoxHeading2" boxStyle="vertical"><button id="gwH2" image="gwH2-small" label="二级标题" screentip="二级标题" supertip="二级标题：（一）楷体三号，缩进 2 字符" onAction="gwH2" /><button id="gwH3" image="gwH3-small" label="三级标题" screentip="三级标题" supertip="三级标题：1. 仿宋三号，缩进 2 字符" onAction="gwH3" /></box><box id="gwBoxHeading3" boxStyle="vertical"><button id="gwH4" image="gwH4-small" label="四级标题" screentip="四级标题" supertip="四级标题：（1）仿宋三号，缩进 2 字符" onAction="gwH4" /><splitButton id="gwFontMenuSB"><button id="gwFontMenu" label="字体" screentip="常用字体与批量替换" supertip="快速套用常用公文字体，或批量替换文档中的字体" image="gwFontMenu-small" onAction="gwFontHead" /><menu id="gwFontMenuMenu">
