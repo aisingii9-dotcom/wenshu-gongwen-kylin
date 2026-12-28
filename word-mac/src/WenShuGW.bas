@@ -1032,7 +1032,7 @@ NextQ:
     nLead = nLead + StripLeadingWhitespace(d)
 
     Dim msg As String
-    msg = "【文枢 1.0.6】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
+    msg = "【文枢 1.0.3】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
           " 段，正文 " & nBody & " 段，附件说明 " & nAttach & " 段，落款 " & _
           (nSign + nDate) & " 段"
     If nLead > 0 Then msg = msg & "，清理段首空白 " & nLead & " 段"
