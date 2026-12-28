@@ -1,125 +1,80 @@
 # 文枢公文排版助手
 
-公文排版助手，覆盖银河麒麟 WPS、WPS for Mac 与 Microsoft Word for Mac。按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。
+按《党政机关公文格式》（GB/T 9704—2012）一键完成公文排版。覆盖三个平台，功能对齐：
+
+| 平台 | 形态 | 安装包 |
+|---|---|---|
+| 银河麒麟 / Linux WPS | WPS JS 加载项 | `wenshu-gongwen-kylin_1.0.4_all.deb` |
+| WPS for Mac | WPS JS 加载项（与 Linux 同一份代码） | `wenshu-gongwen-mac_1.0.4.dmg` |
+| Microsoft Word for Mac | VBA 全局模板 + 原生 Swift 对话框 | `wenshu-word-mac-beta.zip` |
+
+下载见 [Releases](https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin/releases)（预发布）。
 
 ![排版前后对比](screenshots/03-排版前后对比.png)
 
 > 左：排版前　右：点击「一键排版」后
 
-「文枢」取"文章枢纽"之意，面向银河麒麟 + WPS Linux，已适配 WPS for Mac，并移植了 Microsoft Word for Mac 版（VBA 全局模板，beta），基于开源项目
-[小恐龙公文排版助手](https://github.com/xkonglong/gw)（Windows 上的 Word/WPS VSTO 加载项）改写为
-**WPS JS 加载项**，直接操作 WPS 中当前打开的文档。
+「文枢」取"文章枢纽"之意。基于开源项目[小恐龙公文排版助手](https://github.com/xkonglong/gw)
+（Windows 上的 Word/WPS VSTO 加载项，MIT）改写：WPS 版为 JS 加载项直接操作当前文档，
+Word 版为 VBA 全局模板。无需联网，无需后台服务，不含任何恶意代码。
 
 ---
 
-## 特性
+## 功能
 
-- **一键排版** — 自动识别主标题、主送机关、各级标题、正文、附件说明、落款，完成版面、段落间距、页码
-- **符合国标** — A4、页边距 37/35/28/26mm、每页 22 行每行 28 字、二号方正小标宋标题、三号仿宋正文
-- **段落间距** — 标题与正文空 1 行、正文与落款空 2 行、有附件时附件前后按国标留白
-- **固定行距** — 默认 30 磅，可在设置里改为「单倍（贴文档网格）」
-- **公文部件** — 单行/联合发文机关标志、红色函线、装订线、版记线
-- **页码** — 单页码居右空一字、双页码居左空一字（国标）
-- **文字工具** — 断行重排、换行符转回车、删空行/空格/超链接、中英文加空格、标点中英互转
-- **多种格式** — 支持 `.docx` / `.doc` / `.wps`，可导出 PDF 副本
+### 一键排版
 
-## 运行环境
+自动识别主标题（含副标题）、主送机关、一至四级标题、正文、附件说明、落款与日期，
+一次完成：版面（页边距/版心网格）、字体字号、段落间距（标题后空 1 行、落款前空 2 行、
+附件前后按国标留白）、段首空白清理、断行合并、奇偶页页码。完成不弹窗，失败才报错。
 
-| 项目 | 要求 |
-|---|---|
-| 系统 | 银河麒麟桌面版 V10（Debian/Ubuntu 系，已实测 SP1），其他 Debian/Ubuntu 系 Linux 可用；macOS（Apple Silicon 已实测） |
-| 软件 | WPS Office for Linux 12.x（已实测 12.8.2 / Build 12.1.2.25897）；WPS Office for Mac |
-| 架构 | aarch64（arm64）/ x86_64 均可；`.deb` 为 `all` 架构通吃 |
+识别细节：
 
-无需联网，无需后台服务，不含任何恶意代码。
+- 副标题（`——` 开头）独立成段居中，不会被断行重排合并进正文
+- 段首空白按 Unicode 全集清理（全角空格、不换行空格、零宽空格等）
+- 标题按钮支持局部选区：只选中段首小标题时只改选中文字字体，不动段落格式；
+  字体菜单（三号黑体/楷体、四号仿宋）同样支持局部选区
+- 落款识别可关（设置里 `autoSign`），关掉后日期落款按正文处理
 
-## 安装
+### 功能区（四组，三平台一致）
 
-### 方式一：DEB 包（推荐，架构无关）
+![WPS 功能区](screenshots/01-WPS功能区.png)
 
-银河麒麟桌面版 V10 基于 Debian/Ubuntu，用 `dpkg`/`apt`，可直接装 `.deb`：
+![Word 功能区](screenshots/02-Word功能区.png)
 
-```bash
-sudo dpkg -i dist/wenshu-gongwen-kylin_1.0.4_all.deb
-```
+**版面** — 一键排版、页面设置 ｜ 中文缩进、删页眉横线 ｜ 排版工具▾
+（断行重排、换行符转回车、删除所有空白、删除空格（选定范围）、删除所有空行、
+删除图片图表、删除超链接、中英文之间添加空格、标点英转中/中转英、颜色恢复自动、段落顶格）
 
-`_all.deb` 表示纯脚本、不分 CPU 架构，arm64（飞腾/鲲鹏）与 x86_64（兆芯/海光）通用。
-卸载：`sudo dpkg -r wenshu-gongwen-kylin`。
+**标题与正文** — 正文 ｜ 公文标题、一级标题 ｜ 二级标题、三级标题 ｜ 四级标题、字体▾ ｜
+文字标记▾（着重号/隐藏文字）、编号转文字 ｜ 公文样式
 
-> 服务器版 V10 是 RPM 系（yum/dnf），不适用 `.deb`，请用下面的脚本方式。
+**插入** — 插入日期、插入横页 ｜ 插入分页符、横线▾ ｜ 公文部件▾ ｜ 页码▾（国标外侧/居中）｜
+符号▾（28 个常用符号 + 括号/圈号转换）｜ 公章
 
-### 方式二：脚本安装
+**其他** — 副本▾（PDF/DOC/WPS/图片）｜ 限制编辑、文档加密▾ ｜ 使用说明、关于插件
 
-```bash
-git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
-cd wenshu-gongwen-kylin/addon
-bash install.sh          # 需先关闭 WPS
-```
-
-装完启动 WPS 文字，打开任意文档，功能区会出现 **「公文」** 选项卡。
-
-卸载：
-
-```bash
-cd wenshu-gongwen-kylin/addon
-bash uninstall.sh        # 需先关闭 WPS
-```
-
-安装位置：`~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.4/`
-
-### 方式三：WPS for Mac
-
-```bash
-git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
-cd wenshu-gongwen-kylin
-bash mac/install-mac.sh
-```
-
-脚本把加载项装入 WPS Mac 的 jsaddons 目录（沙盒版/国际版/非沙盒版均覆盖，已有其他加载项时合并保留）。装完完全退出 WPS（⌘Q）再重开，文字文档功能区出现 **「公文」** 选项卡。卸载：`bash mac/uninstall-mac.sh`。详见 [mac/README.md](mac/README.md)。
-
-### 方式四：Microsoft Word for Mac（beta）
-
-```bash
-git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
-cd wenshu-gongwen-kylin/word-mac
-bash install-word-mac.sh   # 先完全退出 Word
-```
-
-VBA 全局模板版，功能区「公文」选项卡与 WPS 版一致（Fluent 线性图标、按工作流分组），
-原生 Swift 对话框处理设置/发文机关/密码/图片导出。2026-12-27 在 Word 16.118.1 实测
-一键排版可用（含段首空格清理）。宏安全需允许启用宏。构建与 customUI 避坑见
-[word-mac/README.md](word-mac/README.md)，也可直接下 Release 里的
-`wenshu-word-mac-beta.zip`。
-
-## 使用
-
-打开公文 → 点击「公文」选项卡 → **一键排版**。
-
-![功能区](screenshots/01-功能区.png)
-
-### 功能区
-
-**版面** — 一键排版、页面设置 ｜ 中文缩进、删页眉线 ｜ 排版工具▾
-
-**标题与正文** — 正文 ｜ 公文标题、一级标题 ｜ 二级标题、字体▾ ｜ 文字标记▾、编号转文字 ｜ 公文样式
-
-**插入** — 插入日期、插入横页 ｜ 插入分页符、横线▾ ｜ 公文部件▾、页码▾、符号▾、公章
-
-**其他** — 副本▾ ｜ 限制编辑、文档加密▾ ｜ 使用说明、关于插件
-
-### 页面设置
-
-点「页面设置」弹出模态对话框，可调整页边距、版心、行距、字号、字体、一键排版选项、公章路径。
-
-![排版设置](screenshots/02-排版设置对话框.png)
+带 ▾ 的按钮点任意位置都打开菜单。
 
 ### 公文部件
 
+单行/联合发文机关标志（红色 36 磅）、函线（2.25 磅）、装订线、版记线、公章（42mm）。
+
 ![公文部件](screenshots/05-公文部件版头.png)
+
+### 页面设置
+
+页边距、版心、行距、字体字号、一键排版选项、公章路径均可调，三平台参数一致。
+
+![排版设置](screenshots/04-排版设置对话框.png)
+
+### 页码
+
+国标外侧：单页码居右空一字、双页码居左空一字，`— 页码 —` 四号。也可切居中。
 
 ---
 
-## 排版参数
+## 排版参数（默认值）
 
 | 项目 | 默认值 |
 |---|---|
@@ -127,92 +82,138 @@ VBA 全局模板版，功能区「公文」选项卡与 WPS 版一致（Fluent �
 | 页边距 | 上 37 / 下 35 / 左 28 / 右 26 mm |
 | 页眉 / 页脚 | 15 / 24.7 mm |
 | 版心 | 每页 22 行、每行 28 字 |
-| 行距 | 固定值 30 磅 |
+| 行距 | 固定值 30 磅（可改单倍贴网格） |
 | 标题 | 方正小标宋简体 22 磅（二号） |
-| 一级标题 / 二级标题 | 黑体 16 磅 / 楷体_GB2312 16 磅 |
+| 一级 / 二级标题 | 黑体 16 磅 / 楷体_GB2312 16 磅 |
+| 三级 / 四级标题 | 仿宋_GB2312 16 磅（不加粗） |
 | 正文 | 仿宋_GB2312 16 磅（三号） |
 | 版记 / 页码 | 仿宋_GB2312 14 磅 / 宋体 14 磅（四号） |
 | 西文 | Times New Roman |
 
-字体名默认写的是本机已安装的家族名。文档要拿到 Windows 上打开时，可在「页面设置」里改回
-「黑体」「仿宋_GB2312」「楷体_GB2312」「方正小标宋简体」等标准名。
+文档要拿到 Windows 打开时，字体名在「页面设置」里保持标准名
+（黑体、仿宋_GB2312、楷体_GB2312、方正小标宋简体）即可。
 
-> **注意**：WPS 字号只接受 0.5 磅步进。填 21.75 会被存成 21.5，请直接填 22 / 16 / 14。
+> WPS 字号只接受 0.5 磅步进，填 21.75 会被存成 21.5，请直接填 22 / 16 / 14。
+
+---
+
+## 安装
+
+### 银河麒麟 / Linux WPS
+
+DEB 包（推荐，`all` 架构，arm64 飞腾/鲲鹏与 x86_64 兆芯/海光通用）：
+
+```bash
+sudo dpkg -i wenshu-gongwen-kylin_1.0.4_all.deb
+# 卸载
+sudo dpkg -r wenshu-gongwen-kylin
+```
+
+或脚本安装（服务器版 RPM 系也用这个）：
+
+```bash
+git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
+cd wenshu-gongwen-kylin/addon
+bash install.sh        # 需先关闭 WPS
+bash uninstall.sh      # 卸载
+```
+
+安装位置 `~/.local/share/Kingsoft/wps/jsaddons/WenShu_1.0.4/`，升级自动清理旧版本目录，
+不影响其他加载项。功能区「公文」页签消失时跑 `addon/fix.sh` 自检修复。
+
+### WPS for Mac
+
+下载 DMG 双击安装，或脚本：
+
+```bash
+git clone https://github.com/aisingii9-dotcom/wenshu-gongwen-kylin.git
+cd wenshu-gongwen-kylin
+bash mac/install-mac.sh
+```
+
+覆盖沙盒版/国际版/非沙盒版三个 jsaddons 位置，已有其他加载项合并保留。
+装完完全退出 WPS（⌘Q）再重开。卸载 `bash mac/uninstall-mac.sh`。详见 [mac/README.md](mac/README.md)。
+
+### Microsoft Word for Mac
+
+下载 Release 的 `wenshu-word-mac-beta.zip` 解压，或克隆仓库：
+
+```bash
+cd wenshu-gongwen-kylin/word-mac
+bash install-word-mac.sh   # 先完全退出 Word
+```
+
+装入 Word 启动模板目录，功能区出现「公文」页签，布局与 WPS 版一致。
+宏安全保持「禁用所有宏并通知」即可，启动模板为受信任位置。
+构建与避坑见 [word-mac/README.md](word-mac/README.md)。
+
+### 运行环境
+
+| 项目 | 要求 |
+|---|---|
+| 麒麟 | 桌面版 V10（Debian/Ubuntu 系，SP1 已实测）；WPS Office for Linux 12.x |
+| Mac | macOS（Apple Silicon 已实测）；WPS Office for Mac / Word 16.x |
+
+---
+
+## 使用
+
+打开公文 → 「公文」选项卡 → **一键排版**。示例见 `examples/`（排版前/排版后）。
+详细说明见 [docs/使用说明.md](docs/使用说明.md)，安装卸载细节见
+[docs/安装与卸载.md](docs/安装与卸载.md)。
 
 ## 目录结构
 
 ```
 wenshu-gongwen-kylin/
-├── addon/                软件本体（WPS 加载项）
-│   ├── index.html        加载项入口
-│   ├── ribbon.xml        功能区定义
-│   ├── main.js           按钮回调
-│   ├── gw-core.js        排版核心库
-│   ├── pane.html         排版设置对话框
-│   ├── pane.js           对话框逻辑
-│   ├── install.sh        安装脚本
-│   └── uninstall.sh      卸载脚本
-├── mac/                  WPS for Mac 安装/卸载脚本
-├── word-mac/             Microsoft Word for Mac 版（VBA 模板 beta）
-│   ├── WenShuGW.dotm     已构建模板（可直接安装）
-│   ├── src/              VBA 源码 + customUI + 图标
-│   ├── dialog/           原生对话框（Swift/AppleScript）
+├── addon/          WPS 加载项本体（麒麟 + Mac 共用）
+│   ├── gw-core.js    排版核心库
+│   ├── main.js       功能区按钮回调
+│   ├── ribbon.xml    功能区定义
+│   ├── pane.html/js  排版设置对话框
+│   ├── install.sh / uninstall.sh / fix.sh
+│   └── index.html    加载项入口
+├── mac/            WPS for Mac 安装/卸载脚本
+├── word-mac/       Word for Mac 版
+│   ├── WenShuGW.dotm   已构建模板
+│   ├── src/            VBA 源码 + customUI + 图标
+│   ├── dialog/         原生对话框（Swift）
 │   └── install-word-mac.sh
-├── dist/                 安装包（.deb / .dmg）
-│   ├── wenshu-gongwen-kylin_1.0.4_all.deb
-│   └── wenshu-gongwen-mac_1.0.4.dmg
-├── docs/                 文档
-├── examples/             示例文档（排版前 / 排版后）
-├── screenshots/          截图
-├── CHANGELOG.md          更新日志
-├── LICENSE               MIT 协议
-└── README.md
+├── dist/           当前版本安装包（.deb / .dmg）
+├── docs/           使用说明 / 安装与卸载 / 开发计划
+├── examples/       示例文档（排版前 / 排版后）
+├── screenshots/    截图
+├── tests/          回归样本与校验脚本
+├── CHANGELOG.md
+└── LICENSE         MIT
 ```
 
 ## 开发与验证
 
-在 WPS 12.8.2 上实测：
+回归：`tests/samples/` 4 个样本（副标题/落款附件/多页页码/空白清理）逐个一键排版后
+`python3 tests/check_formatted.py <文件> <检查项>` 校验（subtitle/sign/pagenum/leadblank）。
+2026-12-28 Word 与 WPS Mac 实测全过。
 
-- **一键排版** — 15 段测试公文 → 标题 1、层级标题 4、正文 7、附件说明 1、落款 2、合并断行 1，
-  XML 逐项核对通过（字体、字号、缩进、对齐、页边距、22×28 网格、30 磅行距、页脚 PAGE 域）
-- **格式互通** — `.docx` 排版 → 另存 `.wps` → 在 `.wps` 上再次排版 → 另存 `.doc` → 再存 `.wps`，
-  全部成功，重新打开后排版完整保留
-- **全功能自检** — 36 项零错误
+踩过的坑（细节见各平台 README）：
 
-### WPS 加载项开发要点
-
-改完 `ribbon.xml` / `main.js` 后，需清除缓存才能生效：
-
-```bash
-rm -rf ~/.local/share/Kingsoft/wps/addons/data/linux-aarch64/cef/1/jsapi/cache
-```
-
-几点踩过的坑：
-
-- 常量在 `wps.Enum` 下（6130 个），`wps.wdXxx` 直接访问是 `undefined`
-- 字号只接受 0.5 磅步进；`Range.Text` 赋值会吞掉段落标记
-- `wps.ShowDialog(url, 标题, 宽, 高, 模态)` 是 5 参数签名
-- 功能区 `<buttonGroup>` 是横排打包，`<box boxStyle="vertical">` 才是垂直堆叠；
-  相邻 box 之间要加 `<separator>`，否则 WPS 会合并成一列
-- `<menu>` 不能带 `onAction`，否则下拉失效
-- 大量 `imageMso` 在 WPS Linux 上无效（显示为问号）
+- WPS：常量在 `wps.Enum` 下；字号 0.5 磅步进；`<menu>` 不能带 `onAction`；
+  改 ribbon 后清 CEF 缓存才生效
+- Word Mac：VBA 源码必须 GBK 导入，UTF-8 会乱码且 customUI 静默失效；
+  customUI 小按钮两行靠「成对 + 分隔线」强制换列，`boxStyle="vertical"` 被忽略
 
 ## 已知限制
 
-- 一键排版的标题识别是启发式规则，正式发文前请通读校对分页与落款
-- 表格内文字不参与一键排版（可用选中范围的方式单独处理）
-- 公章图片需先在「页面设置」里填完整路径（加载项内无法弹出系统文件对话框）
-- 「生成 PNG/JPG 图片副本」WPS Linux 无整篇导出能力，会提示改用 WPS 菜单「文件 → 输出为图片」
-- 未移植原项目的：朗读、版头 `.dotx` 模板
-- Word for Mac 版为 beta：模板未签名，首次需在宏安全里允许启用宏；本机缺仿宋_GB2312/楷体_GB2312/方正小标宋简体时为替代显示，装字体后即正常
+- 标题识别是启发式规则，正式发文前请通读校对分页与落款
+- 表格内文字不参与一键排版
+- 公章图片需在「页面设置」填完整路径
+- WPS Linux 无整篇导出图片能力，图片副本会提示改用「文件 → 输出为图片」
+- Word 版模板未签名；本机缺仿宋_GB2312/楷体_GB2312/方正小标宋简体时替代显示
 
 ## 致谢
 
-本项目基于 [小恐龙公文排版助手](https://github.com/xkonglong/gw)（小恐龙工作室，MIT 协议）改写。
-排版参数与公文部件结构均取自原项目。
+基于[小恐龙公文排版助手](https://github.com/xkonglong/gw)（小恐龙工作室，MIT）改写，
+排版参数与公文部件结构取自原项目。
 
 ## 协议
 
-[MIT](LICENSE)
-
-本软件完全免费，承诺不含任何恶意代码。
+[MIT](LICENSE)。本软件完全免费，不含任何恶意代码。
