@@ -1643,19 +1643,24 @@ Private Sub ApplyToTargets(ByVal kind As String, Optional ByVal level As Long = 
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim c As GwCfg: c = Cfg()
     ' 局部选区点标题按钮：只改选中文字字体，不动整段（同步 WPS 1.0.5）
-    If kind = "heading" And Selection.End > Selection.Start Then
+    If (kind = "heading" Or kind = "head" Or kind = "signer" Or kind = "foot") And Selection.End > Selection.Start Then
         Dim ps0 As Collection: Set ps0 = TargetParas(d)
         Dim partial As Boolean, pp As Paragraph
         For Each pp In ps0
             If Selection.Start > pp.Range.Start Or Selection.End < pp.Range.End - 1 Then partial = True
         Next
         If partial Then
-            Dim fnt As String
-            fnt = Choose(level, c.FontH1, c.FontH2, c.FontH3, c.FontH4)
+            Dim fnt As String, fsz As Single, flabel As String
+            Select Case kind
+                Case "heading": fnt = Choose(level, c.FontH1, c.FontH2, c.FontH3, c.FontH4): fsz = c.SizeHeading: flabel = level & " 级标题字体"
+                Case "head": fnt = c.FontHead: fsz = c.SizeHeading: flabel = "三号黑体"
+                Case "signer": fnt = c.FontSigner: fsz = c.SizeHeading: flabel = "三号楷体"
+                Case "foot": fnt = c.FontFoot: fsz = c.SizeFoot: flabel = "四号仿宋"
+            End Select
             GuardBegin
-            SetFontR Selection.Range, fnt, c.FontLatin, c.SizeHeading
+            SetFontR Selection.Range, fnt, c.FontLatin, fsz
             GuardEnd
-            MsgBox "已将选中文字设为 " & level & " 级标题字体（段落格式未改动）。", vbInformation, "文枢"
+            MsgBox "已将选中文字设为" & flabel & "（段落格式未改动）。", vbInformation, "文枢"
             Exit Sub
         End If
     End If

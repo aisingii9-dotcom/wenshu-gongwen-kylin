@@ -257,6 +257,8 @@ function gwNum2Txt(control) {
 function gwSimpleFont(key, sizeKey, label) {
   return function (control) {
     GW.guard(function (d) {
+      var n = GW.fontOnSelection(d, key, sizeKey);
+      if (n) return '已将选中文字设为' + label + '（段落格式未改动）。';
       var c = GW.loadConfig();
       var ps = GW.targetParagraphs(d);
       for (var i = 0; i < ps.length; i++) GW.fmtSimple(ps[i], c, key, sizeKey);

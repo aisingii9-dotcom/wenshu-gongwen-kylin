@@ -1310,6 +1310,17 @@ var GW = (function () {
     return n || 1;
   }
 
+  /** 局部选区点字体菜单：只改选中文字字体/字号，不动整段。返回字数，非局部返回 0。 */
+  function fontOnSelection(d, key, sizeKey) {
+    if (!isPartialSelection(d)) return 0;
+    var c = loadConfig();
+    var r = app().Selection.Range;
+    setFont(r, { east: c[key], latin: c.fontLatin, size: c[sizeKey], bold: false, italic: false, color: C.colorAuto });
+    var n = 0;
+    try { n = String(r.Text).replace(/[\r\n\u000b]/g, '').length; } catch (e) { n = 0; }
+    return n || 1;
+  }
+
   /** 有选区用选区，否则全文正文段落 */
   function targetParagraphs(d) {
     var sel = app().Selection;
@@ -1423,7 +1434,7 @@ var GW = (function () {
     bodyParagraphs: bodyParagraphs, paragraphsOf: paragraphsOf,
     targetParagraphs: targetParagraphs, targetRange: targetRange,
     selectionParagraphs: selectionParagraphs,
-    isPartialSelection: isPartialSelection, headingOnSelection: headingOnSelection,
+    isPartialSelection: isPartialSelection, headingOnSelection: headingOnSelection, fontOnSelection: fontOnSelection,
     setFont: setFont, setPara: setPara, clearIndent: clearIndent, baseSpacing: baseSpacing,
     fmtTitle: fmtTitle, fmtBody: fmtBody, fmtHeading: fmtHeading,
     fmtSimple: fmtSimple, fmtFoot: fmtFoot,
