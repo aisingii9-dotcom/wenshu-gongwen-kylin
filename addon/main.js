@@ -21,9 +21,14 @@ function Ribbon_Load(ribbon) {
 function gwAutoFormat(control) {
   GW.guard(function (d) {
     var c = GW.loadConfig();
+    GW.snapshot(d);
     GW.autoFormat(d, c);
     // 完成不弹窗，失败由 guard 弹窗报错
   }, '一键排版');
+}
+
+function gwUndoFormat(control) {
+  GW.guard(function (d) { return GW.undoFormat(d); }, '撤销排版');
 }
 
 function gwTogglePane(control) {
@@ -378,6 +383,13 @@ function gwPageNumOutside(control) {
   }, '页码');
 }
 
+function gwImageFormat(control) {
+  GW.guard(function (d) {
+    var n = GW.formatImages(d, GW.loadConfig());
+    return n ? '已排版 ' + n + ' 张图片（居中、限宽版心、图题）。' : '文档中没有嵌入式图片。';
+  }, '图片排版');
+}
+
 function gwSeal(control) {
   GW.guard(function (d) {
     var ok = GW.insertSeal(d, GW.loadConfig(), false);
@@ -489,7 +501,7 @@ function gwClearPW(control) {
 }
 
 function gwAbout(control) {
-  GW.alert('文枢公文排版助手\n\n' +
+  GW.popup('文枢公文排版助手\n\n' +
     '基于开源「小恐龙公文排版助手」（Windows / Word / WPS 加载项）改写，\n' +
     '面向银河麒麟 + WPS Linux 重写为 WPS JS 加载项，\n' +
     '直接操作当前打开的文档，支持 .docx / .doc / .wps。\n\n' +
@@ -498,7 +510,7 @@ function gwAbout(control) {
 }
 
 function gwHelp(control) {
-  GW.alert('使用说明\n\n' +
+  GW.popup('使用说明\n\n' +
     '1. 一键排版：打开公文后点击「一键排版」，程序会识别标题、层级、正文、落款并完成版面与页码。\n' +
     '2. 局部调整：选中若干段落后点「正文」「标题一、」等按钮，只作用于选中范围。\n' +
     '3. 排版设置：点「页面设置」打开右侧面板，可改页边距、版心、字体与一键排版选项。\n' +

@@ -4,7 +4,7 @@ set -e
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 NAME="WenShu"
-VERSION="1.0.5"
+VERSION="1.0.6"
 D="$HOME/.local/share/Kingsoft/wps/jsaddons"
 DIR="$D/${NAME}_${VERSION}"
 
@@ -22,7 +22,7 @@ mkdir -p "$D"
 rm -rf "$D"/${NAME}_*/  # 清理旧版本目录，升版不留残留
 mkdir -p "$DIR"
 
-for f in index.html ribbon.xml main.js gw-core.js pane.html pane.js; do
+for f in index.html ribbon.xml main.js gw-core.js pane.html pane.js pwd.html; do
   if [ ! -f "$SRC/$f" ]; then
     echo "缺少文件：$f"
     exit 1

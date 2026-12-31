@@ -6,6 +6,8 @@ Attribute VB_Name = "WenShuGW"
 ' 配置存 SaveSetting("WenShuGW","Config",...)，Mac 上落入用户偏好
 '======================================================================
 Option Explicit
+Private mSnapXml As String
+Private mSnapDoc As String
 
 '---------------- 配置（默认值与 JS 版 DEFAULTS 一致）----------------
 Private Type GwCfg
@@ -133,6 +135,10 @@ Private Function TargetRange(ByVal d As Document) As Range
         Set TargetRange = d.Content
     End If
 End Function
+
+Private Sub GwStatus(ByVal msg As String)
+    Application.StatusBar = "【文枢】" & msg
+End Sub
 
 Private Sub GuardBegin()
     Application.ScreenUpdating = False
@@ -714,7 +720,7 @@ Private Function NumToCircled(ByVal d As Document) As Long
                     ChrW(&H246A), ChrW(&H246B), ChrW(&H246C), ChrW(&H246D), ChrW(&H246E), ChrW(&H246F), ChrW(&H2470), ChrW(&H2471), ChrW(&H2472), ChrW(&H2473))
     t = Selection.Range.Text
     If TrimEx(t) = "" Then
-        MsgBox "请先选中要转换的数字（1-20）。", vbInformation, "文枢"
+        GwStatus "请先选中要转换的数字（1-20）。"
         Exit Function
     End If
     i = 1
@@ -734,7 +740,7 @@ Private Function NumToCircled(ByVal d As Document) As Long
         End If
     Loop
     If n = 0 Then
-        MsgBox "选中内容里没有 1-20 之间的数字。", vbInformation, "文枢"
+        GwStatus "选中内容里没有 1-20 之间的数字。"
         Exit Function
     End If
     Dim keep As Long
@@ -1032,7 +1038,7 @@ NextQ:
     End If
 
     Dim msg As String
-    msg = "【文枢 1.0.5】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
+    msg = "【文枢 1.0.6】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
           " 段，正文 " & nBody & " 段，附件说明 " & nAttach & " 段，落款 " & _
           (nSign + nDate) & " 段"
     If nLead > 0 Then msg = msg & "，清理段首空白 " & nLead & " 段"
@@ -1134,7 +1140,7 @@ End Sub
 
 Private Function InsertSealCore(ByVal d As Document, ByRef c As GwCfg) As Boolean
     If Len(Trim$(c.SealPath)) = 0 Then
-        MsgBox "请先在「排版设置」里指定公章图片路径。", vbInformation, "文枢"
+        GwStatus "请先在「排版设置」里指定公章图片路径。"
         Exit Function
     End If
     Dim anchor As Paragraph, s As Shape
@@ -1153,7 +1159,7 @@ Private Function InsertSealCore(ByVal d As Document, ByRef c As GwCfg) As Boolea
     InsertSealCore = True
     Exit Function
 Fail:
-    MsgBox "插入公章失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "插入公章失败：" & Err.Description
 End Function
 
 '---------------- 公文部件（版头）----------------
@@ -1328,24 +1334,25 @@ End Sub
 
 Private Function NeedDoc() As Document
     If Documents.Count = 0 Then
-        MsgBox "请先在 Word 中打开一个文档。", vbInformation, "文枢"
+        GwStatus "请先在 Word 中打开一个文档。"
         Exit Function
     End If
     Set NeedDoc = ActiveDocument
 End Function
 
-Public Sub gwAutoFormat(control As IRibbonControl)
+Private Sub gwAutoFormatCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    GuardBegin
+    On Error GoTo Fail
+    On Error Resume Next
+    mSnapXml = d.Content.XML
+    mSnapDoc = d.FullName
     On Error GoTo Fail
     Dim msg As String
     msg = AutoFormatCore(d, Cfg())
-    GuardEnd
     Application.StatusBar = msg
     Exit Sub
 Fail:
-    GuardEnd
-    MsgBox "一键排版失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "一键排版失败：" & Err.Description
 End Sub
 
 '======================================================================
@@ -1448,7 +1455,7 @@ Private Function GwCfgToKV(ByRef c As GwCfg) As String
 End Function
 
 ' 排版设置：可视化对话框（与 WPS 版面板同字段同默认值），应用并保存立即生效
-Public Sub gwTogglePane(control As IRibbonControl)
+Private Sub gwTogglePaneCore(control As IRibbonControl)
     Dim c As GwCfg: c = Cfg()
     Dim r As String
     r = GwRunDialog("settings", GwCfgToKV(c))
@@ -1474,7 +1481,7 @@ Public Sub gwTogglePane(control As IRibbonControl)
         ApplyPageSetup d, Cfg()
         On Error GoTo 0
     End If
-    MsgBox "设置已保存并应用到当前文档。", vbInformation, "文枢"
+    GwStatus "设置已保存并应用到当前文档。"
 End Sub
 
 ' 回退：InputBox 分组简化版（对话框程序缺失时）
@@ -1525,8 +1532,7 @@ Private Sub GwSettingsInputBox(ByRef c As GwCfg)
     ElseIf Len(v) > 0 Then
         SaveCfgKey "sealPath", v
     End If
-    MsgBox "设置已保存，下次一键排版生效。提示：运行 install-word-mac.sh 可安装可视化设置对话框。", _
-           vbInformation, "文枢"
+    GwStatus "设置已保存，下次一键排版生效。提示：运行 install-word-mac.sh 可安装可视化设置对话框。"
 End Sub
 
 ' 发文机关多行输入：返回文本；取消返回 Chr$(0)；对话框缺失返回 Chr$(1)
@@ -1537,7 +1543,7 @@ Private Function GwOrgInput(ByVal title As String, ByVal hint As String) As Stri
     GwOrgInput = r
 End Function
 
-Public Sub gwIndent(control As IRibbonControl)
+Private Sub gwIndentCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim ps As Collection, p As Paragraph
     Set ps = TargetParas(d)
@@ -1547,10 +1553,10 @@ Public Sub gwIndent(control As IRibbonControl)
         p.Format.CharacterUnitLeftIndent = 0
         p.Format.LeftIndent = 0
     Next
-    MsgBox "已设置首行缩进 2 字符（" & ps.Count & " 段）。", vbInformation, "文枢"
+    GwStatus "已设置首行缩进 2 字符（" & ps.Count & " 段）。"
 End Sub
 
-Public Sub gwFlatten(control As IRibbonControl)
+Private Sub gwFlattenCore(control As IRibbonControl)
     ' 段落顶格：取消首行/左缩进（与 WPS 版 gwFlatten 对齐）
     Dim p As Paragraph, n As Long
     On Error Resume Next
@@ -1559,87 +1565,86 @@ Public Sub gwFlatten(control As IRibbonControl)
         p.Format.LeftIndent = 0
         n = n + 1
     Next p
-    MsgBox "已取消缩进（" & n & " 段）。", vbInformation, "文枢公文排版"
+    GwStatus "已取消缩进（" & n & " 段）。"
 End Sub
 
-Public Sub gwHeadNoLine(control As IRibbonControl)
+Private Sub gwHeadNoLineCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelHeaderLine(d)
-    MsgBox IIf(n > 0, "已清除页眉横线。", "页眉中没有需要清除的横线。"), vbInformation, "文枢"
+    GwStatus IIf(n > 0, "已清除页眉横线。", "页眉中没有需要清除的横线。")
 End Sub
 
 '---- 排版工具 ----
-Public Sub gwToolsHint(control As IRibbonControl)
-    MsgBox "点「排版工具」右侧的箭头打开菜单，选择断行重排、删空行等工具。", _
-           vbInformation, "文枢"
+Private Sub gwToolsHintCore(control As IRibbonControl)
+    GwStatus "点「排版工具」右侧的箭头打开菜单，选择断行重排、删空行等工具。"
 End Sub
-Public Sub gwReflow(control As IRibbonControl)
+Private Sub gwReflowCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     GuardBegin: Dim n As Long: n = Reflow(d): GuardEnd
-    MsgBox IIf(n > 0, "已合并 " & n & " 处错误断行。", "没有发现需要合并的断行。"), vbInformation, "文枢"
+    GwStatus IIf(n > 0, "已合并 " & n & " 处错误断行。", "没有发现需要合并的断行。")
 End Sub
 
-Public Sub gwBr2p(control As IRibbonControl)
+Private Sub gwBr2pCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     FindReplace d, "^l", "^p", False
-    MsgBox "软回车已转换为段落。", vbInformation, "文枢"
+    GwStatus "软回车已转换为段落。"
 End Sub
 
-Public Sub gwDelSpace(control As IRibbonControl)
+Private Sub gwDelSpaceCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelAllSpace(d)
-    MsgBox "已删除全部空白字符共 " & n & " 处。", vbInformation, "文枢"
+    GwStatus "已删除全部空白字符共 " & n & " 处。"
 End Sub
 
-Public Sub gwDelSelSpace(control As IRibbonControl)
+Private Sub gwDelSelSpaceCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     If Selection.End <= Selection.Start Then
-        MsgBox "请先选中要处理的范围。", vbInformation, "文枢": Exit Sub
+        GwStatus "请先选中要处理的范围。": Exit Sub
     End If
     Dim n As Long: n = DelAllSpace(d, Selection.Range)
-    MsgBox "已删除选定范围内的空白字符共 " & n & " 处。", vbInformation, "文枢"
+    GwStatus "已删除选定范围内的空白字符共 " & n & " 处。"
 End Sub
 
-Public Sub gwDelEmpty(control As IRibbonControl)
+Private Sub gwDelEmptyCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelEmptyParagraphs(d)
-    MsgBox IIf(n > 0, "已删除 " & n & " 个空段落。", "文档中没有空段落。"), vbInformation, "文枢"
+    GwStatus IIf(n > 0, "已删除 " & n & " 个空段落。", "文档中没有空段落。")
 End Sub
 
-Public Sub gwDelGraphic(control As IRibbonControl)
+Private Sub gwDelGraphicCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelGraphics(d)
-    MsgBox IIf(n > 0, "已删除 " & n & " 个图片/图表对象。", "文档中没有图片或图表。"), vbInformation, "文枢"
+    GwStatus IIf(n > 0, "已删除 " & n & " 个图片/图表对象。", "文档中没有图片或图表。")
 End Sub
 
-Public Sub gwDelLinks(control As IRibbonControl)
+Private Sub gwDelLinksCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = DelHyperlinks(d)
-    MsgBox IIf(n > 0, "已删除 " & n & " 个超链接。", "文档中没有超链接。"), vbInformation, "文枢"
+    GwStatus IIf(n > 0, "已删除 " & n & " 个超链接。", "文档中没有超链接。")
 End Sub
 
-Public Sub gwAddSpace(control As IRibbonControl)
+Private Sub gwAddSpaceCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     AddSpaceBetween d
-    MsgBox "已在中英文之间添加空格。", vbInformation, "文枢"
+    GwStatus "已在中英文之间添加空格。"
 End Sub
 
-Public Sub gwE2C(control As IRibbonControl)
+Private Sub gwE2CCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     PunctConvert d, True
-    MsgBox "半角标点已转换为全角。", vbInformation, "文枢"
+    GwStatus "半角标点已转换为全角。"
 End Sub
 
-Public Sub gwC2E(control As IRibbonControl)
+Private Sub gwC2ECore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     PunctConvert d, False
-    MsgBox "全角标点已转换为半角。", vbInformation, "文枢"
+    GwStatus "全角标点已转换为半角。"
 End Sub
 
-Public Sub gwClearColor(control As IRibbonControl)
+Private Sub gwClearColorCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     ClearColor d
-    MsgBox "字体颜色已恢复为自动。", vbInformation, "文枢"
+    GwStatus "字体颜色已恢复为自动。"
 End Sub
 
 '---- 标题与正文 ----
@@ -1664,7 +1669,7 @@ Private Sub ApplyToTargets(ByVal kind As String, Optional ByVal level As Long = 
             GuardBegin
             SetFontR Selection.Range, fnt, c.FontLatin, fsz
             GuardEnd
-            MsgBox "已将选中文字设为" & flabel & "（段落格式未改动）。", vbInformation, "文枢"
+            GwStatus "已将选中文字设为" & flabel & "（段落格式未改动）。"
             Exit Sub
         End If
     End If
@@ -1685,19 +1690,19 @@ Private Sub ApplyToTargets(ByVal kind As String, Optional ByVal level As Long = 
         End Select
     Next
     GuardEnd
-    MsgBox "已应用格式（" & ps.Count & " 段）。", vbInformation, "文枢"
+    GwStatus "已应用格式（" & ps.Count & " 段）。"
 End Sub
 
-Public Sub gwTitle(control As IRibbonControl): ApplyToTargets "title": End Sub
-Public Sub gwTitleHei(control As IRibbonControl): ApplyToTargets "titleHei": End Sub
-Public Sub gwBody(control As IRibbonControl): ApplyToTargets "body": End Sub
-Public Sub gwH1(control As IRibbonControl): ApplyToTargets "heading", 1: End Sub
-Public Sub gwH2(control As IRibbonControl): ApplyToTargets "heading", 2: End Sub
-Public Sub gwH3(control As IRibbonControl): ApplyToTargets "heading", 3: End Sub
-Public Sub gwH4(control As IRibbonControl): ApplyToTargets "heading", 4: End Sub
-Public Sub gwFontHead(control As IRibbonControl): ApplyToTargets "head": End Sub
-Public Sub gwFontSigner(control As IRibbonControl): ApplyToTargets "signer": End Sub
-Public Sub gwFontFoot(control As IRibbonControl): ApplyToTargets "foot": End Sub
+Private Sub gwTitleCore(control As IRibbonControl): ApplyToTargets "title": End Sub
+Private Sub gwTitleHeiCore(control As IRibbonControl): ApplyToTargets "titleHei": End Sub
+Private Sub gwBodyCore(control As IRibbonControl): ApplyToTargets "body": End Sub
+Private Sub gwH1Core(control As IRibbonControl): ApplyToTargets "heading", 1: End Sub
+Private Sub gwH2Core(control As IRibbonControl): ApplyToTargets "heading", 2: End Sub
+Private Sub gwH3Core(control As IRibbonControl): ApplyToTargets "heading", 3: End Sub
+Private Sub gwH4Core(control As IRibbonControl): ApplyToTargets "heading", 4: End Sub
+Private Sub gwFontHeadCore(control As IRibbonControl): ApplyToTargets "head": End Sub
+Private Sub gwFontSignerCore(control As IRibbonControl): ApplyToTargets "signer": End Sub
+Private Sub gwFontFootCore(control As IRibbonControl): ApplyToTargets "foot": End Sub
 
 Private Sub FontSwitch(ByVal fromFont As String, ByVal toFont As String)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
@@ -1712,20 +1717,18 @@ Private Sub FontSwitch(ByVal fromFont As String, ByVal toFont As String)
         On Error GoTo 0
     Next
     GuardEnd
-    MsgBox IIf(cnt > 0, "已将 " & cnt & " 段的字体由「" & fromFont & "」替换为「" & toFont & "」。", _
-               "文档中没有使用「" & fromFont & "」的段落。"), vbInformation, "文枢"
+    GwStatus IIf(cnt > 0, "已将 " & cnt & " 段的字体由「" & fromFont & "」替换为「" & toFont & "」。", "文档中没有使用「" & fromFont & "」的段落。")
 End Sub
 
-Public Sub gwFS2GB(control As IRibbonControl): FontSwitch "仿宋", "仿宋_GB2312": End Sub
-Public Sub gwGB2FS(control As IRibbonControl): FontSwitch "仿宋_GB2312", "仿宋": End Sub
-Public Sub gwKT2GB(control As IRibbonControl): FontSwitch "楷体", "楷体_GB2312": End Sub
-Public Sub gwGB2KT(control As IRibbonControl): FontSwitch "楷体_GB2312", "楷体": End Sub
-Public Sub gwBS2HT(control As IRibbonControl): FontSwitch "方正小标宋简体", "黑体": End Sub
-Public Sub gwHT2BS(control As IRibbonControl): FontSwitch "黑体", "方正小标宋简体": End Sub
+Private Sub gwFS2GBCore(control As IRibbonControl): FontSwitch "仿宋", "仿宋_GB2312": End Sub
+Private Sub gwGB2FSCore(control As IRibbonControl): FontSwitch "仿宋_GB2312", "仿宋": End Sub
+Private Sub gwKT2GBCore(control As IRibbonControl): FontSwitch "楷体", "楷体_GB2312": End Sub
+Private Sub gwGB2KTCore(control As IRibbonControl): FontSwitch "楷体_GB2312", "楷体": End Sub
+Private Sub gwBS2HTCore(control As IRibbonControl): FontSwitch "方正小标宋简体", "黑体": End Sub
+Private Sub gwHT2BSCore(control As IRibbonControl): FontSwitch "黑体", "方正小标宋简体": End Sub
 
-Public Sub gwMarkHint(control As IRibbonControl)
-    MsgBox "点「文字标记」右侧的箭头打开菜单，选择着重号或隐藏文字。", _
-           vbInformation, "文枢"
+Private Sub gwMarkHintCore(control As IRibbonControl)
+    GwStatus "点「文字标记」右侧的箭头打开菜单，选择着重号或隐藏文字。"
 End Sub
 
 Public Sub gwEmphasis(control As IRibbonControl, pressed As Boolean)
@@ -1740,41 +1743,41 @@ Public Sub gwHidden(control As IRibbonControl, pressed As Boolean)
     r.Font.Hidden = pressed
 End Sub
 
-Public Sub gwNum2Txt(control As IRibbonControl)
+Private Sub gwNum2TxtCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     d.Content.ListFormat.ConvertNumbersToText
-    MsgBox "自动编号已转换为文字。", vbInformation, "文枢"
+    GwStatus "自动编号已转换为文字。"
 End Sub
 
-Public Sub gwStyles(control As IRibbonControl)
+Private Sub gwStylesCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     EnsureStyles d, Cfg()
-    MsgBox "公文专用样式已生成，可在「样式」面板中选用。", vbInformation, "文枢"
+    GwStatus "公文专用样式已生成，可在「样式」面板中选用。"
 End Sub
 
 '---- 插入 ----
-Public Sub gwDate(control As IRibbonControl)
+Private Sub gwDateCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertDateCore d, Cfg()
 End Sub
 
-Public Sub gwLandscape(control As IRibbonControl)
+Private Sub gwLandscapeCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     On Error GoTo Fail
     InsertLandscapeCore d, Cfg()
-    MsgBox "已插入横向页面。", vbInformation, "文枢"
+    GwStatus "已插入横向页面。"
     Exit Sub
 Fail:
-    MsgBox "插入横页失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "插入横页失败：" & Err.Description
 End Sub
 
-Public Sub gwPageBreak(control As IRibbonControl)
+Private Sub gwPageBreakCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Selection.Collapse wdCollapseEnd
     Selection.InsertBreak wdPageBreak
 End Sub
 
-Public Sub gwHeadSingle(control As IRibbonControl)
+Private Sub gwHeadSingleCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim name As String
     name = GwOrgInput("单行发文机关", "请输入发文机关名称：")
@@ -1783,13 +1786,13 @@ Public Sub gwHeadSingle(control As IRibbonControl)
     name = Replace(Replace(name, vbCr, ""), vbLf, "")
     InsertHeadSingleCore d, Cfg(), name
     If Len(Trim$(name)) = 0 Then
-        MsgBox "已插入单行发文机关标志。请把占位文字改成实际机关名称。", vbInformation, "文枢"
+        GwStatus "已插入单行发文机关标志。请把占位文字改成实际机关名称。"
     Else
-        MsgBox "已插入单行发文机关标志。", vbInformation, "文枢"
+        GwStatus "已插入单行发文机关标志。"
     End If
 End Sub
 
-Public Sub gwHeadMulti(control As IRibbonControl)
+Private Sub gwHeadMultiCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim name As String
     name = GwOrgInput("联合发文机关", "请输入发文机关名称（多个机关每行一个）：")
@@ -1797,54 +1800,95 @@ Public Sub gwHeadMulti(control As IRibbonControl)
         name = InputBox("请输入发文机关名称（多个机关请插入后在左格回车分行）：", "联合发文机关")
     If Len(Trim$(name)) = 0 Then Exit Sub   ' 取消/空输入不改原文
     InsertHeadMultiCore d, Cfg(), Replace(name, vbLf, vbCr)
-    MsgBox "已插入联合发文机关标志。左格可回车分多个机关。", vbInformation, "文枢"
+    GwStatus "已插入联合发文机关标志。左格可回车分多个机关。"
 End Sub
 
-Public Sub gwLetterTop(control As IRibbonControl)
+Private Sub gwLetterTopCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertLetterLineCore d, Cfg(), "top"
 End Sub
 
-Public Sub gwLetterBottom(control As IRibbonControl)
+Private Sub gwLetterBottomCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertLetterLineCore d, Cfg(), "bottom"
 End Sub
 
-Public Sub gwBindLine(control As IRibbonControl)
+Private Sub gwBindLineCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    If InsertBindLineCore(d, Cfg()) Then MsgBox "已插入装订线。", vbInformation, "文枢"
+    If InsertBindLineCore(d, Cfg()) Then GwStatus "已插入装订线。"
 End Sub
 
-Public Sub gwRedLine(control As IRibbonControl)
+Private Sub gwRedLineCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertRedLineCore d, Cfg()
 End Sub
 
-Public Sub gwFootLine1(control As IRibbonControl)
+Private Sub gwFootLine1Core(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertFootLineCore d, Cfg(), 1
 End Sub
 
-Public Sub gwFootLine2(control As IRibbonControl)
+Private Sub gwFootLine2Core(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertFootLineCore d, Cfg(), 2
 End Sub
 
-Public Sub gwPageNumCenter(control As IRibbonControl)
+Private Sub gwPageNumCenterCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertPageNumbers d, Cfg(), "center"
-    MsgBox "已插入居中页码（— 1 —）。", vbInformation, "文枢"
+    GwStatus "已插入居中页码（— 1 —）。"
 End Sub
 
-Public Sub gwPageNumOutside(control As IRibbonControl)
+Private Sub gwPageNumOutsideCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     InsertPageNumbers d, Cfg(), "outside"
-    MsgBox "已插入外侧页码（奇数页右侧，偶数页左侧）。", vbInformation, "文枢"
+    GwStatus "已插入外侧页码（奇数页右侧，偶数页左侧）。"
 End Sub
 
-Public Sub gwSeal(control As IRibbonControl)
+
+' 图片排版（惯例，非国标条款）：居中、限宽版心、图下图题仿宋四号居中
+Private Sub gwImageFormatCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    If InsertSealCore(d, Cfg()) Then MsgBox "已插入公章图片。", vbInformation, "文枢"
+    Dim c As GwCfg: c = Cfg()
+    Dim maxW As Double: maxW = (210 - c.LeftMm - c.RightMm) * 72 / 25.4
+    Dim i As Long, n As Long
+    For i = 1 To d.InlineShapes.Count
+        Dim sh As InlineShape: Set sh = d.InlineShapes(i)
+        If sh.Width > maxW Then
+            Dim r As Double: r = maxW / sh.Width
+            sh.Width = maxW: sh.Height = sh.Height * r
+        End If
+        Dim para As Paragraph: Set para = sh.Range.Paragraphs(1)
+        para.Alignment = wdAlignParagraphCenter
+        para.Format.FirstLineIndent = 0
+        para.Format.CharacterUnitFirstLineIndent = 0
+        Dim nxt As Paragraph: Set nxt = para.Next
+        Dim nt As String: nt = ""
+        If Not nxt Is Nothing Then nt = Trim$(Replace(nxt.Range.Text, vbCr, ""))
+        If Not (nt Like "图#*") Then
+            Dim rng As Range: Set rng = para.Range
+            rng.Collapse wdCollapseEnd
+            rng.InsertParagraphAfter
+            Set nxt = para.Next
+            nxt.Range.InsertBefore "图" & i & " "
+        End If
+        FmtBody nxt, c, False, False
+        nxt.Range.Font.Size = c.SizeFoot
+        nxt.Alignment = wdAlignParagraphCenter
+        nxt.Format.FirstLineIndent = 0
+        nxt.Format.CharacterUnitFirstLineIndent = 0
+        n = n + 1
+    Next
+    If n > 0 Then
+        GwStatus "已排版 " & n & " 张图片（居中、限宽版心、图题）。"
+    Else
+        GwStatus "文档中没有嵌入式图片。"
+    End If
+End Sub
+
+Private Sub gwSealCore(control As IRibbonControl)
+    Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
+    If InsertSealCore(d, Cfg()) Then GwStatus "已插入公章图片。"
 End Sub
 
 '---- 符号（28 个）----
@@ -1853,51 +1897,51 @@ Private Sub InsertSymbol(ByVal sym As String)
     Selection.TypeText sym
 End Sub
 
-Public Sub gwSym1(control As IRibbonControl): InsertSymbol "㎡": End Sub
-Public Sub gwSym2(control As IRibbonControl): InsertSymbol "m" & ChrW(&HB3): End Sub
-Public Sub gwSym3(control As IRibbonControl): InsertSymbol "‰": End Sub
-Public Sub gwSym4(control As IRibbonControl): InsertSymbol "℃": End Sub
-Public Sub gwSym5(control As IRibbonControl): InsertSymbol "·": End Sub
-Public Sub gwSym6(control As IRibbonControl): InsertSymbol "……": End Sub
-Public Sub gwSym7(control As IRibbonControl): InsertSymbol "、": End Sub
-Public Sub gwSym8(control As IRibbonControl): InsertSymbol "——": End Sub
-Public Sub gwSym9(control As IRibbonControl): InsertSymbol "～": End Sub
-Public Sub gwSym10(control As IRibbonControl): InsertSymbol "〔〕": End Sub
-Public Sub gwSym11(control As IRibbonControl): InsertSymbol "《》": End Sub
-Public Sub gwSym12(control As IRibbonControl): InsertSymbol "〈〉": End Sub
-Public Sub gwSym13(control As IRibbonControl): InsertSymbol "＋": End Sub
-Public Sub gwSym14(control As IRibbonControl): InsertSymbol "－": End Sub
-Public Sub gwSym15(control As IRibbonControl): InsertSymbol "×": End Sub
-Public Sub gwSym16(control As IRibbonControl): InsertSymbol "÷": End Sub
-Public Sub gwSym17(control As IRibbonControl): InsertSymbol "①": End Sub
-Public Sub gwSym18(control As IRibbonControl): InsertSymbol "②": End Sub
-Public Sub gwSym19(control As IRibbonControl): InsertSymbol "③": End Sub
-Public Sub gwSym20(control As IRibbonControl): InsertSymbol "④": End Sub
-Public Sub gwSym21(control As IRibbonControl): InsertSymbol "⑤": End Sub
-Public Sub gwSym22(control As IRibbonControl): InsertSymbol "⑥": End Sub
-Public Sub gwSym23(control As IRibbonControl): InsertSymbol "⑦": End Sub
-Public Sub gwSym24(control As IRibbonControl): InsertSymbol "⑧": End Sub
-Public Sub gwSym25(control As IRibbonControl): InsertSymbol "⑨": End Sub
-Public Sub gwSym26(control As IRibbonControl): InsertSymbol "⑩": End Sub
-Public Sub gwSym27(control As IRibbonControl): InsertSymbol "□": End Sub
-Public Sub gwSym28(control As IRibbonControl): InsertSymbol "★": End Sub
+Private Sub gwSym1Core(control As IRibbonControl): InsertSymbol "㎡": End Sub
+Private Sub gwSym2Core(control As IRibbonControl): InsertSymbol "m" & ChrW(&HB3): End Sub
+Private Sub gwSym3Core(control As IRibbonControl): InsertSymbol "‰": End Sub
+Private Sub gwSym4Core(control As IRibbonControl): InsertSymbol "℃": End Sub
+Private Sub gwSym5Core(control As IRibbonControl): InsertSymbol "·": End Sub
+Private Sub gwSym6Core(control As IRibbonControl): InsertSymbol "……": End Sub
+Private Sub gwSym7Core(control As IRibbonControl): InsertSymbol "、": End Sub
+Private Sub gwSym8Core(control As IRibbonControl): InsertSymbol "——": End Sub
+Private Sub gwSym9Core(control As IRibbonControl): InsertSymbol "～": End Sub
+Private Sub gwSym10Core(control As IRibbonControl): InsertSymbol "〔〕": End Sub
+Private Sub gwSym11Core(control As IRibbonControl): InsertSymbol "《》": End Sub
+Private Sub gwSym12Core(control As IRibbonControl): InsertSymbol "〈〉": End Sub
+Private Sub gwSym13Core(control As IRibbonControl): InsertSymbol "＋": End Sub
+Private Sub gwSym14Core(control As IRibbonControl): InsertSymbol "－": End Sub
+Private Sub gwSym15Core(control As IRibbonControl): InsertSymbol "×": End Sub
+Private Sub gwSym16Core(control As IRibbonControl): InsertSymbol "÷": End Sub
+Private Sub gwSym17Core(control As IRibbonControl): InsertSymbol "①": End Sub
+Private Sub gwSym18Core(control As IRibbonControl): InsertSymbol "②": End Sub
+Private Sub gwSym19Core(control As IRibbonControl): InsertSymbol "③": End Sub
+Private Sub gwSym20Core(control As IRibbonControl): InsertSymbol "④": End Sub
+Private Sub gwSym21Core(control As IRibbonControl): InsertSymbol "⑤": End Sub
+Private Sub gwSym22Core(control As IRibbonControl): InsertSymbol "⑥": End Sub
+Private Sub gwSym23Core(control As IRibbonControl): InsertSymbol "⑦": End Sub
+Private Sub gwSym24Core(control As IRibbonControl): InsertSymbol "⑧": End Sub
+Private Sub gwSym25Core(control As IRibbonControl): InsertSymbol "⑨": End Sub
+Private Sub gwSym26Core(control As IRibbonControl): InsertSymbol "⑩": End Sub
+Private Sub gwSym27Core(control As IRibbonControl): InsertSymbol "□": End Sub
+Private Sub gwSym28Core(control As IRibbonControl): InsertSymbol "★": End Sub
 
-Public Sub gwBracket(control As IRibbonControl)
+Private Sub gwBracketCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     FindReplace d, "\[([0-9]{1,4})\]", "〔\1〕", True
-    MsgBox "方括号已替换为六角括号。", vbInformation, "文枢"
+    GwStatus "方括号已替换为六角括号。"
 End Sub
 
-Public Sub gwBracket2(control As IRibbonControl)
+Private Sub gwBracket2Core(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     FindReplace d, "【([0-9]{1,4})】", "〔\1〕", True
-    MsgBox "黑括号已替换为六角括号。", vbInformation, "文枢"
+    GwStatus "黑括号已替换为六角括号。"
 End Sub
 
-Public Sub gwCircled(control As IRibbonControl)
+Private Sub gwCircledCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim n As Long: n = NumToCircled(d)
-    If n > 0 Then MsgBox "已转换 " & n & " 个数字为带圈序号。", vbInformation, "文枢"
+    If n > 0 Then GwStatus "已转换 " & n & " 个数字为带圈序号。"
 End Sub
 
 '---- 副本 / 保护 / 加密 ----
@@ -1913,7 +1957,7 @@ End Sub
 Private Sub SaveCopyCore(ByVal kind As String)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     If Len(d.Path) = 0 Then
-        MsgBox "文档尚未保存到磁盘，无法生成副本。", vbInformation, "文枢"
+        GwStatus "文档尚未保存到磁盘，无法生成副本。"
         Exit Sub
     End If
     Dim stem As String, outPath As String
@@ -1932,21 +1976,21 @@ Private Sub SaveCopyCore(ByVal kind As String)
             d.SaveAs2 outPath, wdFormatDocument
             d.SaveAs2 orig, origFmt
     End Select
-    MsgBox "已生成副本：" & vbCrLf & outPath, vbInformation, "文枢"
+    GwStatus "已生成副本：" & vbCrLf & outPath
     Exit Sub
 Fail:
-    MsgBox "生成副本失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "生成副本失败：" & Err.Description
 End Sub
 
-Public Sub gwSavePDF(control As IRibbonControl): SaveCopyCore "pdf": End Sub
-Public Sub gwSaveDoc(control As IRibbonControl): SaveCopyCore "doc": End Sub
-Public Sub gwSaveWps(control As IRibbonControl): SaveCopyCore "wps": End Sub
+Private Sub gwSavePDFCore(control As IRibbonControl): SaveCopyCore "pdf": End Sub
+Private Sub gwSaveDocCore(control As IRibbonControl): SaveCopyCore "doc": End Sub
+Private Sub gwSaveWpsCore(control As IRibbonControl): SaveCopyCore "wps": End Sub
 
 ' 整篇导出图片：导出 PDF 后逐页渲染 PNG（200dpi）到同名文件夹
-Public Sub gwSaveImage(control As IRibbonControl)
+Private Sub gwSaveImageCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     If Len(d.Path) = 0 Then
-        MsgBox "文档尚未保存到磁盘，无法生成图片副本。", vbInformation, "文枢"
+        GwStatus "文档尚未保存到磁盘，无法生成图片副本。"
         Exit Sub
     End If
     Dim stem As String, pdfPath As String, outDir As String
@@ -1959,15 +2003,13 @@ Public Sub gwSaveImage(control As IRibbonControl)
     Dim r As String
     r = GwRunDialog("pdf2png", pdfPath & vbTab & outDir)
     If r = Chr$(0) Or Len(r) = 0 Then
-        MsgBox "图片导出需要文枢对话框程序，请运行 install-word-mac.sh 安装。", _
-               vbInformation, "文枢"
+        GwStatus "图片导出需要文枢对话框程序，请运行 install-word-mac.sh 安装。"
         Exit Sub
     End If
-    MsgBox "已生成图片副本（" & Trim$(r) & " 页 PNG）：" & vbCrLf & outDir, _
-           vbInformation, "文枢"
+    GwStatus "已生成图片副本（" & Trim$(r) & " 页 PNG）：" & " " & outDir
     Exit Sub
 Fail:
-    MsgBox "生成图片副本失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "生成图片副本失败：" & Err.Description
 End Sub
 
 Public Sub gwProtect(control As IRibbonControl, pressed As Boolean)
@@ -1975,17 +2017,17 @@ Public Sub gwProtect(control As IRibbonControl, pressed As Boolean)
     On Error GoTo Fail
     If d.ProtectionType = wdNoProtection Then
         d.Protect wdAllowOnlyReading, False, ""
-        MsgBox "已开启限制编辑（只读）。再次点击可取消。", vbInformation, "文枢"
+        GwStatus "已开启限制编辑（只读）。再次点击可取消。"
     Else
         d.Unprotect ""
-        MsgBox "已取消限制编辑。", vbInformation, "文枢"
+        GwStatus "已取消限制编辑。"
     End If
     Exit Sub
 Fail:
-    MsgBox "限制编辑失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "限制编辑失败：" & Err.Description
 End Sub
 
-Public Sub gwSetPW(control As IRibbonControl)
+Private Sub gwSetPWCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     Dim openPwd As String, writePwd As String, pw As String
     pw = GwRunDialog("password", "")
@@ -2004,34 +2046,33 @@ Public Sub gwSetPW(control As IRibbonControl)
         writePwd = Replace(Replace(writePwd, vbCr, ""), vbLf, "")
     End If
     If Len(openPwd) = 0 And Len(writePwd) = 0 Then
-        MsgBox "两个密码都为空，未做任何修改。", vbInformation, "文枢"
+        GwStatus "两个密码都为空，未做任何修改。"
         Exit Sub
     End If
     On Error GoTo Fail
     d.Password = openPwd
     d.WritePassword = writePwd
     d.Save
-    MsgBox "密码已设置并保存。" & vbCrLf & "请务必记住密码，丢失后文档将无法打开。", _
-           vbInformation, "文枢"
+    GwStatus "密码已设置并保存。" & " " & "请务必记住密码，丢失后文档将无法打开。"
     Exit Sub
 Fail:
-    MsgBox "设置密码失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "设置密码失败：" & Err.Description
 End Sub
 
-Public Sub gwClearPW(control As IRibbonControl)
+Private Sub gwClearPWCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
     If MsgBox("确定要清除文档的打开密码和修改密码吗？", vbYesNo + vbQuestion, "文枢") <> vbYes Then Exit Sub
     On Error GoTo Fail
     d.Password = ""
     d.WritePassword = ""
     d.Save
-    MsgBox "密码已清除并保存。", vbInformation, "文枢"
+    GwStatus "密码已清除并保存。"
     Exit Sub
 Fail:
-    MsgBox "清除密码失败：" & Err.Description, vbExclamation, "文枢"
+    GwStatus "清除密码失败：" & Err.Description
 End Sub
 
-Public Sub gwHelp(control As IRibbonControl)
+Private Sub gwHelpCore(control As IRibbonControl)
     MsgBox "使用说明" & vbCrLf & vbCrLf & _
         "1. 一键排版：打开公文后点击「一键排版」，程序会识别标题、层级、正文、落款并完成版面与页码。" & vbCrLf & _
         "2. 局部调整：选中若干段落后点「正文」「一级标题」等按钮，只作用于选中范围。" & vbCrLf & _
@@ -2041,7 +2082,7 @@ Public Sub gwHelp(control As IRibbonControl)
         vbInformation, "文枢"
 End Sub
 
-Public Sub gwAbout(control As IRibbonControl)
+Private Sub gwAboutCore(control As IRibbonControl)
     MsgBox "文枢公文排版助手（Mac Word 版 beta）" & vbCrLf & vbCrLf & _
         "由 WPS JS 版（银河麒麟 / WPS Mac）移植为 VBA 全局模板，" & vbCrLf & _
         "源头为开源「小恐龙公文排版助手」。按 GB/T 9704-2012 一键公文排版。" & vbCrLf & vbCrLf & _
@@ -2073,3 +2114,915 @@ Public Sub 文枢_版记线(): gwFootLine1 Nothing: End Sub
 Public Sub 文枢_盖章(): gwSeal Nothing: End Sub
 Public Sub 文枢_生成PDF副本(): gwSavePDF Nothing: End Sub
 Public Sub 文枢_帮助(): gwHelp Nothing: End Sub
+
+'---------------- 入口包装：整组撤销 ----------------
+Public Sub gwAutoFormat(control As IRibbonControl)
+    gwAutoFormatCore control
+End Sub
+
+Public Sub gwTogglePane(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwTogglePaneCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwIndent(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwIndentCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFlatten(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFlattenCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwHeadNoLine(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwHeadNoLineCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwToolsHint(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwToolsHintCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwReflow(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwReflowCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBr2p(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBr2pCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDelSpace(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDelSpaceCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDelSelSpace(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDelSelSpaceCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDelEmpty(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDelEmptyCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDelGraphic(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDelGraphicCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDelLinks(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDelLinksCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwAddSpace(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwAddSpaceCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwE2C(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwE2CCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwC2E(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwC2ECore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwClearColor(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwClearColorCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwTitle(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwTitleCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwTitleHei(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwTitleHeiCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBody(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBodyCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwH1(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwH1Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwH2(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwH2Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwH3(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwH3Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwH4(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwH4Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFontHead(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFontHeadCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFontSigner(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFontSignerCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFontFoot(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFontFootCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFS2GB(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFS2GBCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwGB2FS(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwGB2FSCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwKT2GB(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwKT2GBCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwGB2KT(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwGB2KTCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBS2HT(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBS2HTCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwHT2BS(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwHT2BSCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwMarkHint(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwMarkHintCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwNum2Txt(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwNum2TxtCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwStyles(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwStylesCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwDate(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwDateCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwLandscape(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwLandscapeCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwPageBreak(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwPageBreakCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwHeadSingle(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwHeadSingleCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwHeadMulti(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwHeadMultiCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwLetterTop(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwLetterTopCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwLetterBottom(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwLetterBottomCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBindLine(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBindLineCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwRedLine(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwRedLineCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFootLine1(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFootLine1Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwFootLine2(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwFootLine2Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwPageNumCenter(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwPageNumCenterCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwPageNumOutside(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwPageNumOutsideCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwImageFormat(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwImageFormatCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSeal(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSealCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym1(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym1Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym2(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym2Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym3(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym3Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym4(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym4Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym5(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym5Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym6(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym6Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym7(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym7Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym8(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym8Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym9(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym9Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym10(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym10Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym11(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym11Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym12(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym12Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym13(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym13Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym14(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym14Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym15(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym15Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym16(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym16Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym17(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym17Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym18(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym18Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym19(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym19Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym20(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym20Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym21(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym21Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym22(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym22Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym23(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym23Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym24(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym24Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym25(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym25Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym26(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym26Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym27(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym27Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSym28(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSym28Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBracket(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBracketCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwBracket2(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwBracket2Core control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwCircled(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwCircledCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSavePDF(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSavePDFCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSaveDoc(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSaveDocCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSaveWps(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSaveWpsCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSaveImage(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSaveImageCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwSetPW(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwSetPWCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwClearPW(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwClearPWCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwHelp(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwHelpCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwAbout(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
+    gwAboutCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
+End Sub
+
+Public Sub gwUndoFormat(control As IRibbonControl)
+    Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
+    If Len(mSnapXml) = 0 Or mSnapDoc <> d.FullName Then
+        GwStatus "没有可撤销的一键排版（仅撤销最近一次，且须在同一文档）。"
+        Exit Sub
+    End If
+    On Error GoTo Fail
+    Dim rng As Range: Set rng = d.Content
+    rng.Delete
+    rng.InsertXML mSnapXml
+    mSnapXml = ""
+    GwStatus "已撤销一键排版，恢复排版前内容。"
+    Exit Sub
+Fail:
+    GwStatus "撤销排版失败：" & Err.Description
+End Sub

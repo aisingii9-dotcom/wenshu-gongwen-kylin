@@ -111,7 +111,13 @@ var GW = (function () {
     try { return app().ActiveDocument; } catch (e) { return null; }
   }
 
+  // 通知不弹窗：写状态栏（1.0.6）
   function alert(msg) {
+    try { app().StatusBar = '【文枢】' + String(msg).replace(/\n/g, ' '); } catch (e) { /* 忽略 */ }
+  }
+
+  // 使用说明/关于：用户主动点击查看，保留弹窗
+  function popup(msg) {
     try { wps.alert(msg); return; } catch (e1) {
       try { window.alert(msg); } catch (e2) { /* 忽略 */ }
     }
@@ -166,16 +172,30 @@ var GW = (function () {
     try { app().ScreenUpdating = true; } catch (e) { /* 忽略 */ }
   }
 
+  var snapXml = '', snapDoc = '';
+  function snapshot(d) { try { snapXml = d.Content.XML; snapDoc = d.FullName; } catch (e) { snapXml = ''; } }
+  function undoFormat(d) {
+    if (!snapXml || snapDoc !== d.FullName) return '没有可撤销的一键排版（仅撤销最近一次，且须在同一文档）。';
+    var rng = d.Content;
+    rng.Delete();
+    rng.InsertXML(snapXml);
+    snapXml = '';
+    return '已撤销一键排版，恢复排版前内容。';
+  }
+
   function guard(fn, name) {
     var d = needDoc();
     if (!d) return false;
     begin();
+    try { if (name !== '一键排版') app().UndoRecord.StartCustomRecord('文枢'); } catch (e0) { /* 旧版无此 API */ }
     try {
       var r = fn(d);
+      try { app().UndoRecord.EndCustomRecord(); } catch (e1) { /* 忽略 */ }
       end();
       if (typeof r === 'string' && r) alert(r);
       return true;
     } catch (e) {
+      try { app().UndoRecord.EndCustomRecord(); } catch (e2) { /* 忽略 */ }
       end();
       alert((name || '操作') + '失败：' + e);
       return false;
@@ -839,6 +859,39 @@ var GW = (function () {
     return true;
   }
 
+
+  // 图片排版（惯例，非国标条款）：居中、宽度不超版心、图下图题仿宋四号居中
+  function formatImages(d, c) {
+    var maxW = mm2pt(210 - c.left - c.right);
+    var n = 0;
+    for (var i = 1; i <= d.InlineShapes.Count; i++) {
+      var sh = d.InlineShapes.Item(i);
+      try {
+        if (sh.Width > maxW) { var r = maxW / sh.Width; sh.Width = maxW; sh.Height = sh.Height * r; }
+      } catch (e) { /* 忽略 */ }
+      var para = sh.Range.Paragraphs.Item(1);
+      setPara(para, { align: C.alignCenter });
+      try { para.Format.FirstLineIndent = 0; para.Format.CharacterUnitFirstLineIndent = 0; } catch (e2) {}
+      // 图题：下一段已是图题则格式化，否则插入
+      var next = null;
+      try { next = para.Next(); } catch (e3) {}
+      var nt = next ? trim(textOf(next)) : '';
+      if (!/^图\s*\d+/.test(nt)) {
+        var rng = para.Range;
+        rng.Collapse(0);
+        rng.InsertParagraphAfter();
+        next = para.Next();
+        next.Range.InsertBefore('图' + i + ' ');
+      }
+      fmtBody(next, c, false, false);
+      try { next.Range.Font.Size = c.sizeFoot; } catch (e4) {}
+      setPara(next, { align: C.alignCenter });
+      try { next.Format.FirstLineIndent = 0; next.Format.CharacterUnitFirstLineIndent = 0; } catch (e5) {}
+      n++;
+    }
+    return n;
+  }
+
   function insertSeal(d, c, linkOnly) {
     var path = trim(c.sealPath || '');
     if (!path) { alert('请先在「排版设置」里指定公章图片路径。'); return false; }
@@ -1434,7 +1487,7 @@ var GW = (function () {
   return {
     C: C, DEFAULTS: DEFAULTS,
     loadConfig: loadConfig, saveConfig: saveConfig, resetConfig: resetConfig,
-    app: app, doc: doc, alert: alert, needDoc: needDoc,
+    app: app, doc: doc, alert: alert, popup: popup, needDoc: needDoc,
     textOf: textOf, trim: trim, inTable: inTable,
     bodyParagraphs: bodyParagraphs, paragraphsOf: paragraphsOf,
     targetParagraphs: targetParagraphs, targetRange: targetRange,
@@ -1457,7 +1510,7 @@ var GW = (function () {
     insertHeadSingle: insertHeadSingle, insertHeadMulti: insertHeadMulti,
     insertLetterLine: insertLetterLine, insertBindLine: insertBindLine,
     insertFootLine: insertFootLine, insertPageNumbers: insertPageNumbers,
-    insertSeal: insertSeal, insertPageBreak: insertPageBreak,
+    insertSeal: insertSeal, formatImages: formatImages, snapshot: snapshot, undoFormat: undoFormat, insertPageBreak: insertPageBreak,
     insertLandscape: insertLandscape,
     autoFormat: autoFormat, saveCopy: saveCopy,
     protectDoc: protectDoc, unprotectDoc: unprotectDoc, setPassword: setPassword,
