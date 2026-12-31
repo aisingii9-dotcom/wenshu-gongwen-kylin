@@ -21,15 +21,11 @@ function Ribbon_Load(ribbon) {
 function gwAutoFormat(control) {
   GW.guard(function (d) {
     var c = GW.loadConfig();
-    GW.snapshot(d);
     GW.autoFormat(d, c);
     // 完成不弹窗，失败由 guard 弹窗报错
   }, '一键排版');
 }
 
-function gwUndoFormat(control) {
-  GW.guard(function (d) { return GW.undoFormat(d); }, '撤销排版');
-}
 
 function gwTogglePane(control) {
   try {

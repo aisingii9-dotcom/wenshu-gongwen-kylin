@@ -4,8 +4,7 @@
 <tab id="gwTab" label="公文" insertBeforeMso="TabInsert">
 
 <group id="gwG1" label="版面"><button id="gwAuto" image="gwAuto" label="一键排版" screentip="一键公文排版" supertip="自动识别标题、层级、正文、落款，完成版面设置、段落间距与页码" onAction="gwAutoFormat"  size="large" /><button id="gwPaper" image="gwPaper" label="页面设置" screentip="排版设置" supertip="弹出排版设置对话框：页边距、版心、行距、字号、字体、一键排版选项" onAction="gwTogglePane"  size="large" /><button id="gwIndent" image="gwIndent-small" label="中文缩进" screentip="中文缩进" supertip="首行缩进 2 字符" onAction="gwIndent" /><button id="gwHeadNoLine" image="gwHeadNoLine-small" label="删页眉横线" screentip="删除页眉横线" supertip="清除空页眉段落上的横线" onAction="gwHeadNoLine" /><separator id="gwSep1" /><menu id="gwFmtMenu" size="large" image="gwFmtMenu" label="排版工具" screentip="排版工具" supertip="常用的文字替换与格式工具（断行重排、删空行、中英文加空格等）">
-<button id="gwFlatten" label="段落顶格" supertip="取消所选段落的缩进，顶格排版" onAction="gwFlatten" />
-<button id="gwUndoFormat" label="撤销排版" supertip="恢复一键排版前的内容（仅最近一次）" onAction="gwUndoFormat" /><button id="gwReflow" label="断行重排" supertip="恢复不正确的换行（全文）" onAction="gwReflow" />
+<button id="gwFlatten" label="段落顶格" supertip="取消所选段落的缩进，顶格排版" onAction="gwFlatten" /><button id="gwReflow" label="断行重排" supertip="恢复不正确的换行（全文）" onAction="gwReflow" />
 <button id="gwBr2p" label="换行符转回车" supertip="转换文档中所有软回车（全文）" onAction="gwBr2p" />
 <button id="gwDelSpace" label="删除所有空白" supertip="删除文档中所有空格与制表符（全文）" onAction="gwDelSpace" />
 <button id="gwDelSelSpace" label="删除空格(选定范围)" supertip="仅删除选定范围内的空格" onAction="gwDelSelSpace" />

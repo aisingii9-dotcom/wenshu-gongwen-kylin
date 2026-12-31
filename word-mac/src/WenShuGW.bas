@@ -6,8 +6,6 @@ Attribute VB_Name = "WenShuGW"
 ' 配置存 SaveSetting("WenShuGW","Config",...)，Mac 上落入用户偏好
 '======================================================================
 Option Explicit
-Private mSnapXml As String
-Private mSnapDoc As String
 
 '---------------- 配置（默认值与 JS 版 DEFAULTS 一致）----------------
 Private Type GwCfg
@@ -526,8 +524,17 @@ Private Function FindReplace(ByVal d As Document, ByVal findText As String, _
         .MatchCase = False
         .MatchWholeWord = False
         .MatchWildcards = wildcards
-        FindReplace = .Execute(findText, False, False, wildcards, False, False, _
-                               True, wdFindContinue, False, replText, wdReplaceAll)
+        ' Mac Word: UndoRecord 内 ReplaceAll 必崩溃，逐个替换（2026-12-31 实测）
+        Dim nRep As Long, lastStart As Long: lastStart = -1
+        Do While .Execute(findText, False, False, wildcards, False, False, _
+                          True, wdFindStop, False, replText, wdReplaceOne)
+            FindReplace = True: nRep = nRep + 1
+            If nRep > 100000 Then Exit Do
+            If rng.Start = lastStart Then Exit Do
+            lastStart = rng.Start
+            rng.Collapse wdCollapseEnd
+            rng.End = d.Content.End
+        Loop
         .MatchWildcards = False
     End With
 End Function
@@ -1038,7 +1045,7 @@ NextQ:
     End If
 
     Dim msg As String
-    msg = "【文枢 1.0.6】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
+    msg = "【文枢 1.0.7】一键排版完成：标题 " & nTitle & " 段，层级标题 " & nHead & _
           " 段，正文 " & nBody & " 段，附件说明 " & nAttach & " 段，落款 " & _
           (nSign + nDate) & " 段"
     If nLead > 0 Then msg = msg & "，清理段首空白 " & nLead & " 段"
@@ -1342,10 +1349,6 @@ End Function
 
 Private Sub gwAutoFormatCore(control As IRibbonControl)
     Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    On Error GoTo Fail
-    On Error Resume Next
-    mSnapXml = d.Content.XML
-    mSnapDoc = d.FullName
     On Error GoTo Fail
     Dim msg As String
     msg = AutoFormatCore(d, Cfg())
@@ -2117,7 +2120,13 @@ Public Sub 文枢_帮助(): gwHelp Nothing: End Sub
 
 '---------------- 入口包装：整组撤销 ----------------
 Public Sub gwAutoFormat(control As IRibbonControl)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord "文枢"
+    On Error GoTo 0
     gwAutoFormatCore control
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+    On Error GoTo 0
 End Sub
 
 Public Sub gwTogglePane(control As IRibbonControl)
@@ -3010,19 +3019,7 @@ Public Sub gwAbout(control As IRibbonControl)
     On Error GoTo 0
 End Sub
 
-Public Sub gwUndoFormat(control As IRibbonControl)
-    Dim d As Document: Set d = NeedDoc(): If d Is Nothing Then Exit Sub
-    If Len(mSnapXml) = 0 Or mSnapDoc <> d.FullName Then
-        GwStatus "没有可撤销的一键排版（仅撤销最近一次，且须在同一文档）。"
-        Exit Sub
-    End If
-    On Error GoTo Fail
-    Dim rng As Range: Set rng = d.Content
-    rng.Delete
-    rng.InsertXML mSnapXml
-    mSnapXml = ""
-    GwStatus "已撤销一键排版，恢复排版前内容。"
-    Exit Sub
-Fail:
-    GwStatus "撤销排版失败：" & Err.Description
-End Sub
+
+
+
+

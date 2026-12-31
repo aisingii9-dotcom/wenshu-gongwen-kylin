@@ -172,22 +172,12 @@ var GW = (function () {
     try { app().ScreenUpdating = true; } catch (e) { /* 忽略 */ }
   }
 
-  var snapXml = '', snapDoc = '';
-  function snapshot(d) { try { snapXml = d.Content.XML; snapDoc = d.FullName; } catch (e) { snapXml = ''; } }
-  function undoFormat(d) {
-    if (!snapXml || snapDoc !== d.FullName) return '没有可撤销的一键排版（仅撤销最近一次，且须在同一文档）。';
-    var rng = d.Content;
-    rng.Delete();
-    rng.InsertXML(snapXml);
-    snapXml = '';
-    return '已撤销一键排版，恢复排版前内容。';
-  }
 
   function guard(fn, name) {
     var d = needDoc();
     if (!d) return false;
     begin();
-    try { if (name !== '一键排版') app().UndoRecord.StartCustomRecord('文枢'); } catch (e0) { /* 旧版无此 API */ }
+    try { app().UndoRecord.StartCustomRecord('文枢'); } catch (e0) { /* 旧版无此 API */ }
     try {
       var r = fn(d);
       try { app().UndoRecord.EndCustomRecord(); } catch (e1) { /* 忽略 */ }
@@ -485,18 +475,27 @@ var GW = (function () {
 
   // ---------------------------------------------------------------- 文字工具
   function findReplace(d, findText, replText, wildcards, rng) {
-    var f = (rng || d.Content).Find;
+    // UndoRecord 内 ReplaceAll 在 Mac Word 必崩溃，WPS 同步逐个替换（2026-12-31）
+    var range = rng || d.Content;
+    var f = range.Find;
     f.ClearFormatting();
     f.Replacement.ClearFormatting();
     f.Forward = true;
-    f.Wrap = 1;
+    f.Wrap = 0;
     f.MatchCase = false;
     f.MatchWholeWord = false;
     f.MatchWildcards = !!wildcards;
-    var r = f.Execute(findText, false, false, !!wildcards, false, false,
-      true, 1, false, replText, C.replaceAll);
+    var done = false, n = 0, lastStart = -1;
+    while (f.Execute(findText, false, false, !!wildcards, false, false,
+      true, 0, false, replText, C.replaceOne)) {
+      done = true; n++;
+      if (n > 100000 || range.Start === lastStart) break;
+      lastStart = range.Start;
+      range.Collapse(0);
+      range.End = d.Content.End;
+    }
     f.MatchWildcards = false;
-    return r;
+    return done;
   }
 
   /** 把第 i 段（i>=2）并入第 i-1 段。
@@ -1510,7 +1509,7 @@ var GW = (function () {
     insertHeadSingle: insertHeadSingle, insertHeadMulti: insertHeadMulti,
     insertLetterLine: insertLetterLine, insertBindLine: insertBindLine,
     insertFootLine: insertFootLine, insertPageNumbers: insertPageNumbers,
-    insertSeal: insertSeal, formatImages: formatImages, snapshot: snapshot, undoFormat: undoFormat, insertPageBreak: insertPageBreak,
+    insertSeal: insertSeal, formatImages: formatImages, insertPageBreak: insertPageBreak,
     insertLandscape: insertLandscape,
     autoFormat: autoFormat, saveCopy: saveCopy,
     protectDoc: protectDoc, unprotectDoc: unprotectDoc, setPassword: setPassword,
