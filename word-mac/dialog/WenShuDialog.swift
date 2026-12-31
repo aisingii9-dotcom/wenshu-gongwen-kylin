@@ -88,9 +88,12 @@ func col(_ views: [NSView], spacing: CGFloat = 7) -> NSStackView {
     s.spacing = spacing
     return s
 }
+// Apple HIG（apple-design skill）：分组标题用次级标签色小号半粗，强调色只给主操作与开关
+let accent = NSColor(calibratedRed: 0.71, green: 0.14, blue: 0.09, alpha: 1) // 公文红 #B42318
 func sectionTitle(_ s: String) -> NSTextField {
-    let f = label(s, bold: true)
-    f.textColor = NSColor(calibratedRed: 0.71, green: 0.14, blue: 0.09, alpha: 1) // 公文红 #B42318，与图标点缀色一致
+    let f = NSTextField(labelWithString: s)
+    f.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+    f.textColor = .secondaryLabelColor
     return f
 }
 
@@ -186,6 +189,7 @@ if mode == "settings" {
     }
     func chk(_ key: String, _ name: String) -> NSButton {
         let b = NSButton(checkboxWithTitle: name, target: nil, action: nil)
+        b.contentTintColor = accent
         b.state = (cur[key] == "1") ? .on : .off
         checks[key] = b
         return b
@@ -324,6 +328,7 @@ if mode == "settings" {
     let cancelBtn = NSButton(title: "取消", target: act, action: #selector(Actions.cancel))
     cancelBtn.keyEquivalent = "\u{1b}"
     let applyBtn = NSButton(title: "应用并保存", target: act, action: #selector(Actions.apply))
+    applyBtn.bezelColor = accent
     let spacer = NSView()
     spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
     let foot = row([spacer, resetBtn, cancelBtn, applyBtn], spacing: 10)
@@ -367,6 +372,7 @@ if mode == "org" {
     scroll.documentView = tv
     act.textView = tv
     let okBtn = NSButton(title: "插入", target: act, action: #selector(OrgActions.ok))
+    okBtn.bezelColor = accent
     okBtn.keyEquivalent = "\r"
     okBtn.keyEquivalentModifierMask = .command
     let cancelBtn = NSButton(title: "取消", target: act, action: #selector(OrgActions.cancel))
@@ -405,6 +411,7 @@ if mode == "password" {
     let l2 = label("修改密码"); l2.translatesAutoresizingMaskIntoConstraints = false
     l2.widthAnchor.constraint(equalToConstant: 70).isActive = true
     let okBtn = NSButton(title: "设置密码", target: act, action: #selector(PwActions.ok))
+    okBtn.bezelColor = accent
     let cancelBtn = NSButton(title: "取消", target: act, action: #selector(PwActions.cancel))
     cancelBtn.keyEquivalent = "\u{1b}"
     let spacer = NSView(); spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)

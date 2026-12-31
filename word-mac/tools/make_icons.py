@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""文枢功能区图标：Fluent 线性风格，程序绘制保证统一。
+"""文枢功能区图标：SF Symbols 线性风格（apple-design），程序绘制保证统一。
 256 画布超采样，输出 64（大按钮）/32（小按钮）两档 PNG 到 src/images/。
 色板：墨 #2F3742 / 灰 #8A94A6 / 公文红 #B42318（点缀）/ 浅灰填充 #EEF1F5。
 """
@@ -7,13 +7,13 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 S = 256
-INK = (47, 55, 66, 255)
-GRAY = (138, 148, 166, 255)
+INK = (29, 29, 31, 255)
+GRAY = (134, 134, 139, 255)
 RED = (180, 35, 24, 255)
-FILL = (238, 241, 245, 255)
+FILL = (255, 255, 255, 255)
 REDFILL = (253, 236, 234, 255)
-W = 15          # 主线宽（256 画布）
-W2 = 12         # 次线宽
+W = 13          # 主线宽（256 画布）
+W2 = 11         # 次线宽
 
 def canvas():
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -245,6 +245,14 @@ def gwAbout():
     d.ellipse([44, 44, 212, 212], outline=INK, width=W)
     d.ellipse([116, 74, 140, 98], fill=RED)
     line(d, [(128, 118), (128, 182)], w=19)
+    return im
+
+
+def gwImageFormat():
+    im, d = canvas()
+    rrect(d, [40, 56, 216, 200], rad=16)
+    d.ellipse([76, 88, 108, 120], outline=RED, width=W)
+    line(d, [(52, 188), (118, 128), (156, 164), (182, 140), (206, 188)], fill=INK, w=W)
     return im
 
 ICONS = {k: v for k, v in list(globals().items()) if k.startswith("gw") and callable(v)}
