@@ -526,6 +526,7 @@ Private Function FindReplace(ByVal d As Document, ByVal findText As String, _
         .MatchWildcards = wildcards
         ' Mac Word: UndoRecord 内 ReplaceAll 必崩溃，逐个替换（2026-12-31 实测）
         Dim nRep As Long, lastStart As Long: lastStart = -1
+        Dim origEnd As Long: origEnd = rng.End  
         Do While .Execute(findText, False, False, wildcards, False, False, _
                           True, wdFindStop, False, replText, wdReplaceOne)
             FindReplace = True: nRep = nRep + 1
@@ -533,7 +534,11 @@ Private Function FindReplace(ByVal d As Document, ByVal findText As String, _
             If rng.Start = lastStart Then Exit Do
             lastStart = rng.Start
             rng.Collapse wdCollapseEnd
-            rng.End = d.Content.End
+            origEnd = origEnd + (Len(replText) - Len(findText))
+            If origEnd < rng.Start Then origEnd = rng.Start
+            If origEnd > d.Content.End Then origEnd = d.Content.End
+            rng.End = origEnd
+            If rng.Start >= rng.End Then Exit Do
         Loop
         .MatchWildcards = False
     End With

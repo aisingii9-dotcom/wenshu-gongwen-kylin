@@ -486,13 +486,16 @@ var GW = (function () {
     f.MatchWholeWord = false;
     f.MatchWildcards = !!wildcards;
     var done = false, n = 0, lastStart = -1;
+    var origEnd = range.End;  // 选区范围替换不得越界到全文（2027-01-03 修）
     while (f.Execute(findText, false, false, !!wildcards, false, false,
       true, 0, false, replText, C.replaceOne)) {
       done = true; n++;
       if (n > 100000 || range.Start === lastStart) break;
       lastStart = range.Start;
       range.Collapse(0);
-      range.End = d.Content.End;
+      origEnd = Math.max(range.Start, origEnd + (replText.length - findText.length));
+      range.End = Math.min(origEnd, d.Content.End);
+      if (range.Start >= range.End) break;
     }
     f.MatchWildcards = false;
     return done;
